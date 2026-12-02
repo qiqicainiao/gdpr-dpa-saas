@@ -2095,3 +2095,12 @@ body > .toast.ok {
     padding: var(--space-4);
   }
 }
+
+/* === Account UI theme override === gdpr-dpa-saas 墨绿纸张 */
+:root {
+  /* --color-accent 是 #1f5a46 墨绿，account-ui.css 变量链的第 3 级会命中 */
+  /* 这里额外指定弹层圆角（serif 传统风，小圆角）和阴影 */
+  --auth-radius-lg:     4px;
+  --auth-modal-shadow:   0 6px 24px rgba(30, 36, 33, 0.12);
+  --auth-overlay:       rgba(30, 36, 33, 0.5);
+}
