@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const breadcrumbJson = `  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://saasdpalab.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Refund Policy", "item": "https://saasdpalab.com/refund" }
+    ]
+  }
+  `;
+const webpageJson = `  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Policy — GDPR DPA Generator for SaaS",
+    "url": "https://saasdpalab.com/refund",
+    "inLanguage": "en",
+    "isPartOf": { "@type": "WebSite", "name": "GDPR DPA Generator for SaaS", "url": "https://saasdpalab.com/" }
+  }
+  `;
+---
+<BaseLayout
+  title="Refund Policy | GDPR DPA Generator for SaaS"
+  description="How refunds are handled for paid subscriptions and one-time purchases on the GDPR DPA Generator for SaaS."
+  path="/refund"
+  ogType="article"
+  ogDescription="How refunds are handled for paid subscriptions and one-time purchases."
+  twitterDescription="How refunds are handled for paid subscriptions and one-time purchases."
+  jsonLd={[breadcrumbJson, webpageJson]}
+>
+  <main id="main">
+    <div class="container page">
+      <div class="prose">
+        <h1>Refund Policy</h1>
+        <p class="legal-meta">Last updated: 2026-11-26</p>
+        <div class="legal-notice"><strong>Operating entity information pending.</strong> The operating entity name, registered address and company registration number for this site have not been configured yet. The contact email below is a placeholder and will be replaced before launch.</div>
+
+        <h2>1. Purpose</h2>
+        <p>This Refund Policy explains how refunds are handled for paid subscriptions and one-time purchases on this website ("the Service").</p>
+
+        <h2>2. Trial period</h2>
+        <p>Cancel a free trial before it ends to avoid charges.</p>
+
+        <h2>3. Subscription refunds</h2>
+        <p>Subscriptions auto-renew unless cancelled; cancellation takes effect at period end, no partial refund unless law requires it.</p>
+
+        <h2>4. When refunds may be issued</h2>
+        <p>Duplicate/unauthorized charges or extended material unavailability not caused by you; reviewed individually.</p>
+
+        <h2>5. Non-refundable items</h2>
+        <p>Fulfilled digital goods may be non-refundable where permitted by law.</p>
+
+        <h2>6. How to request</h2>
+        <p><a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> with order details.</p>
+
+        <h2>7. Method and timing</h2>
+        <p>Refunds return to the original payment method; provider timing varies.</p>
+
+        <h2>8. Changes</h2>
+        <p>Updates effective when posted here.</p>
+
+        <h2>9. Contact</h2>
+        <p><a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a></p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

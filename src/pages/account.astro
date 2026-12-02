@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Your account | GDPR DPA Generator for SaaS"
+  description="Plan status and account details for the GDPR DPA Generator for SaaS."
+  path="/account"
+  robots="noindex, follow"
+  social={false}
+  dataPage="account"
+  showVr={true}
+>
+  <main id="main">
+    <div class="container page">
+      <div class="account-main">
+        <h1 class="account-title">Your account</h1>
+
+        <!-- 付款回跳提示：文案与显示时机全由 account.js 依据 billing/status 决定 -->
+        <div id="paid-banner" role="status" aria-live="polite" hidden></div>
+
+        <p class="account-loading" id="account-loading">Loading your account…</p>
+
+        <!-- 未登录：这一页没有任何属于他的信息可看，只给登录/注册两个出口 -->
+        <section class="account-card" id="account-guest" hidden>
+          <h2>Sign in to see your account</h2>
+          <p>Plan status and account details belong to the account you are signed in with — there is nothing to show until you sign in.</p>
+          <div class="account-actions">
+            <button type="button" class="btn btn-primary" id="account-signin">Sign in</button>
+            <button type="button" class="btn btn-secondary" id="account-register">Create account</button>
+          </div>
+        </section>
+
+        <!-- 站点没开账号（me 返回 404）：只给一句说明 -->
+        <section class="account-card" id="account-closed" hidden>
+          <h2>Accounts are not open on this site yet</h2>
+          <p class="account-note">Everything on this site works without signing in.</p>
+        </section>
+
+        <div id="account-signedin" hidden>
+          <p class="account-lead">
+            Signed in as <strong id="account-email">—</strong><span id="account-since-wrap" hidden> · member since <span id="account-since"></span></span>
+          </p>
+
+          <section class="account-card" aria-label="Your plan">
+            <div class="account-status">
+              <span class="account-badge is-free" id="account-plan-badge">—</span>
+              <h2 id="account-plan-name">…</h2>
+            </div>
+            <p id="account-plan-line">…</p>
+            <p class="account-note" id="account-quota" hidden></p>
+            <p class="account-note" id="account-pricing-notice" hidden></p>
+            <p class="account-note" id="account-manage" hidden>Change your card, download invoices or cancel from the link in your Creem receipt email.</p>
+            <a class="btn btn-primary account-cta" id="account-upgrade" href="pricing.html" hidden>Upgrade to Pro</a>
+            <p class="account-note account-testmode" id="account-testmode" hidden>Test mode — no real charge.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import AuthModal from '../components/site/AuthModal.astro';
+import { CANONICAL_ORIGIN, SITE_NAME, OG_IMAGE, ASSET_VERSIONS, ACCOUNT_SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  robots?: string;
+  social?: boolean;
+  canonicalFirst?: boolean;
+  ogType?: string;
+  ogSiteName?: string;
+  ogDescription?: string;
+  twitterCard?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  jsonLd?: string[];
+  dataPage?: string;
+  showSiteConfig?: boolean;
+  showVr?: boolean;
+  showApp?: boolean;
+  headerVariant?: 'index' | 'standard' | 'privacy' | 'terms';
+  footerVariant?: 'index' | 'standard' | 'none';
+  skipTo?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  robots,
+  social = true,
+  canonicalFirst = false,
+  ogType = 'website',
+  ogSiteName = SITE_NAME,
+  ogDescription,
+  twitterCard = 'summary',
+  twitterTitle = title,
+  twitterDescription,
+  jsonLd = [],
+  dataPage,
+  showSiteConfig = true,
+  showVr = false,
+  showApp = false,
+  headerVariant = 'standard',
+  footerVariant = 'standard',
+  skipTo = '#main',
+} = Astro.props;
+
+const canonical = path ? `${CANONICAL_ORIGIN}${path}` : undefined;
+const v = ASSET_VERSIONS;
+const ogD = ogDescription ?? description;
+const twD = twitterDescription ?? ogD;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {robots && <meta name="robots" content={robots} />}
+  {canonicalFirst && canonical && <link rel="canonical" href={canonical} />}
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  {!canonicalFirst && canonical && <link rel="canonical" href={canonical} />}
+  {social && canonical && (
+    <>
+      <meta property="og:type" content={ogType}>
+      <meta property="og:site_name" content={ogSiteName}>
+      <meta property="og:title" content={title}>
+      <meta property="og:description" content={ogD}>
+      <meta property="og:url" content={canonical}>
+      <meta property="og:image" content={OG_IMAGE}>
+      <meta name="twitter:card" content={twitterCard}>
+      <meta name="twitter:title" content={twitterTitle}>
+      <meta name="twitter:description" content={twD}>
+      <meta name="twitter:image" content={OG_IMAGE}>
+    </>
+  )}
+  <link rel="stylesheet" href={`style.css?v=${v.styleCss}`}>
+  {showSiteConfig && <script is:inline src={`_site_config.js?v=${v.siteConfigJs}`}></script>}
+  {showVr && <script is:inline src={`/bff/js/vr-gdpr-dpa-saas.js?v=${v.vrJs}`} data-vr-site={ACCOUNT_SITE} defer></script>}
+  {showApp && <script is:inline type="module" src={`app.js?v=${v.appJs}`}></script>}
+  {jsonLd.map((item) => (
+    <script type="application/ld+json" set:html={item}></script>
+  ))}
+  <link rel="stylesheet" href={`/bff/account-ui.css?v=${v.accountUiCss}`}>
+</head>
+<body data-page={dataPage}>
+  {skipTo && <a class="skip-link" href={skipTo}>Skip to main content</a>}
+  <SiteHeader variant={headerVariant} />
+  <slot />
+  <SiteFooter variant={footerVariant} />
+  <slot name="after-footer" />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <AuthModal />
+  <script is:inline src={`/bff/account.js?v=${v.accountJs}`} data-account-site={ACCOUNT_SITE}></script>
+</body>
+</html>

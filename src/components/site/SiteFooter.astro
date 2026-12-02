@@ -1,0 +1,28 @@
+---
+interface Props { variant?: 'index' | 'standard' | 'none'; }
+const { variant = 'standard' } = Astro.props;
+---
+{variant !== 'none' && (
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h2>GDPR DPA Generator for SaaS</h2>
+          <p class="small muted">A free drafting tool for SaaS companies acting as a processor. It generates a starting draft for review and does not provide legal advice.</p>
+        </div>
+        <div>
+          <h2>Pages</h2>
+          <ul>
+            <li><a href="index.html">Generator</a></li>
+            <li><a href="gdpr-dpa-saas-privacy.html">Privacy policy</a></li>
+            <li><a href="gdpr-dpa-saas-terms.html">Terms of use</a></li>
+            <li><a href={variant === 'index' ? '/pricing' : 'pricing.html'}>Pricing</a></li>
+            <li><a href={variant === 'index' ? '/refund' : 'refund.html'}>Refund policy</a></li>
+            {variant === 'index' && <li><a href="#" id="gdpr-consent-settings" rel="nofollow">Cookie settings</a></li>}
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">All generator features are free in this MVP. Draft text must be reviewed by qualified counsel before signature.</p>
+    </div>
+  </footer>
+)}

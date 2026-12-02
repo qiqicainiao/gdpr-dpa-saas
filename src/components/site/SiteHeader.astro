@@ -1,0 +1,23 @@
+---
+interface Props { variant?: 'index' | 'standard' | 'privacy' | 'terms'; }
+const { variant = 'standard' } = Astro.props;
+const home = variant === 'index';
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">DPA</span>
+      <span>GDPR DPA Generator for SaaS</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href={home ? '#generator' : 'index.html#generator'}>Generator</a></li>
+        <li><a href={home ? '#how-it-works' : 'index.html#how-it-works'}>How it works</a></li>
+        <li><a href={home ? '#faq' : 'index.html#faq'}>FAQ</a></li>
+        <li><a href="gdpr-dpa-saas-privacy.html" aria-current={variant === 'privacy' ? 'page' : undefined}>Privacy</a></li>
+        <li><a href="gdpr-dpa-saas-terms.html" aria-current={variant === 'terms' ? 'page' : undefined}>Terms</a></li>
+      </ul>
+      <div class="account-slot" id="account-slot"></div>
+    </nav>
+  </div>
+</header>
