@@ -9,5 +9,5 @@ export const ASSET_VERSIONS = {
   vrJs: '3.0.0',
   appJs: '0.3.8',
   accountJs: '3.5.3',
-  accountUiCss: '3.6.2',
+  accountUiCss: '3.6.3',
 } as const;
