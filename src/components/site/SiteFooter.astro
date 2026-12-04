@@ -13,16 +13,19 @@ const { variant = 'standard' } = Astro.props;
         <div>
           <h2>Pages</h2>
           <ul>
-            <li><a href="index.html">Generator</a></li>
-            <li><a href="gdpr-dpa-saas-privacy.html">Privacy policy</a></li>
-            <li><a href="gdpr-dpa-saas-terms.html">Terms of use</a></li>
-            <li><a href={variant === 'index' ? '/pricing' : 'pricing.html'}>Pricing</a></li>
-            <li><a href={variant === 'index' ? '/refund' : 'refund.html'}>Refund policy</a></li>
+            <li><a href="/">Generator</a></li>
+            <li><a href="/gdpr-dpa-saas-privacy.html">Privacy policy</a></li>
+            <li><a href="/gdpr-dpa-saas-terms.html">Terms of use</a></li>
+            <li><a href="/pricing">Pricing</a></li>
+            <li><a href="/refund">Refund policy</a></li>
+            <li><a href="/tools">Tools</a></li>
+            <li><a href="/faq">FAQ</a></li>
             {variant === 'index' && <li><a href="#" id="gdpr-consent-settings" rel="nofollow">Cookie settings</a></li>}
           </ul>
         </div>
       </div>
       <p class="footer-meta">All generator features are free in this MVP. Draft text must be reviewed by qualified counsel before signature.</p>
+      <p class="footer-meta">Support: <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a> (replies within 48 hours)</p>
     </div>
   </footer>
 )}

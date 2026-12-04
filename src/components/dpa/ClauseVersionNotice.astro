@@ -1,0 +1,118 @@
+---
+// F3-3 gdpr-dpa-saas: 旅程钩子——模板版本更新提示。
+// 对比当前 customer_ref 快照中最新两条：若 template_version 变化或条款结构变化，提示用户审查差异。
+// 条款偏好记忆 / 自动应用 defer（需改 generator.js 主渲染），本组件只做更新提示。
+import { diffClauseSnapshots, type ClauseSnapshot } from '../../lib/dpa/clause-diff';
+---
+<section class="vr-ui clause-version-notice" id="clause-version-notice" hidden aria-live="polite">
+  <div class="cvn-banner">
+    <strong class="cvn-title">Template updated</strong>
+    <p class="cvn-text" id="clause-version-notice-text"></p>
+    <button type="button" class="cvn-btn" id="clause-version-notice-cta">Review diff</button>
+  </div>
+</section>
+
+<style>
+  .clause-version-notice { margin: var(--space-4) 0; }
+  :global(.cvn-banner) {
+    display: flex; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap;
+    background: var(--brand-weak);
+    border: 1px solid var(--brand);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+  }
+  :global(.cvn-title) { font-size: 0.9375rem; color: var(--brand-strong); white-space: nowrap; padding-top: 2px; }
+  :global(.cvn-text) { margin: 0; font-size: 0.875rem; color: var(--text); flex: 1 1 320px; }
+  :global(.cvn-btn) {
+    min-height: 36px; padding: 0 var(--space-3);
+    border: 1px solid var(--brand); border-radius: var(--radius-sm);
+    background: var(--brand); color: var(--surface); font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  }
+  :global(.cvn-btn:hover) { filter: brightness(1.05); }
+  :global(.cvn-btn:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+</style>
+
+<script>
+  import { diffClauseSnapshots, type ClauseSnapshot } from '../../lib/dpa/clause-diff';
+
+  interface SnapStore { schema_version: number; snapshots: Record<string, ClauseSnapshot[]>; }
+  interface GdprSnap { summary?: any; hasResult?: boolean; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__gdpr) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+
+  function currentCustomerRef(): string {
+    const sel = document.getElementById('customer-ref') as HTMLSelectElement | null;
+    return sel && sel.value ? sel.value : 'C01';
+  }
+
+  function hasResult(snap: GdprSnap | null): boolean {
+    return !!(snap && snap.hasResult);
+  }
+
+  function bind() {
+    const api = (window as any).__gdpr;
+    if (!api) return;
+    const root = document.getElementById('clause-version-notice');
+    const text = document.getElementById('clause-version-notice-text');
+    const cta = document.getElementById('clause-version-notice-cta');
+    if (!root || !text || !cta) return;
+
+    const refresh = () => {
+      const snap: GdprSnap | null = api.getResult ? api.getResult() : null;
+      if (!hasResult(snap)) {
+        root.hidden = true;
+        text.textContent = '';
+        return;
+      }
+      const ref = currentCustomerRef();
+      const store: SnapStore = typeof api.getClauseSnapshots === 'function' ? api.getClauseSnapshots() : { schema_version: 1, snapshots: {} };
+      const list: ClauseSnapshot[] = store && store.snapshots && Array.isArray(store.snapshots[ref]) ? store.snapshots[ref] : [];
+      if (list.length < 2) {
+        root.hidden = true;
+        text.textContent = '';
+        return;
+      }
+      // list[0] = 最新，list[1] = 上一版（unshift 写入）
+      const latest = list[0];
+      const previous = list[1];
+      const diff = diffClauseSnapshots(previous, latest);
+      const changed = diff.added.length + diff.removed.length + diff.statusChanged.length + diff.requiredChanged.length;
+      if (!diff.templateChanged && changed === 0) {
+        root.hidden = true;
+        text.textContent = '';
+        return;
+      }
+      let msg = '';
+      if (diff.templateChanged) {
+        msg = `Template version updated: was ${diff.oldTemplate || 'unknown'}, now ${diff.newTemplate || 'unknown'}.`;
+      } else {
+        msg = 'The latest draft for this customer has clause changes since the previous version.';
+      }
+      if (changed > 0) {
+        msg += ` ${changed} clause${changed === 1 ? '' : 's'} changed structurally \u2014 review the diff.`;
+      }
+      text.textContent = msg;
+      root.hidden = false;
+    };
+
+    cta.addEventListener('click', () => {
+      const target = document.getElementById('clause-comparer');
+      if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+
+    refresh();
+    if (api.onResult) api.onResult(() => refresh());
+  }
+
+  ready(bind);
+</script>

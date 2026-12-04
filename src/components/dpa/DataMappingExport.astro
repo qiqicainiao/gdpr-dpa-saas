@@ -1,0 +1,156 @@
+---
+// F3-3 gdpr-dpa-saas: 数据映射 Excel 导出（SheetJS，动态 import，独立 chunk 不进首屏）。
+// 数据来自当前结果条款（getItems，含用户自己的草稿）+ plan_current.preset（类别枚举值，非个人数据）。
+// 加载失败走明确失败分支，禁止输出模拟数据（Experience 100005187）。
+---
+<section class="vr-ui data-mapping-export" id="data-mapping-export" aria-live="polite">
+  <div class="dme-card">
+    <h2 class="dme-title">Data mapping export</h2>
+    <p class="dme-hint" id="data-mapping-hint">Generate a draft to export the clause-level data mapping as a spreadsheet.</p>
+    <button id="data-mapping-btn" class="dme-btn" type="button" disabled>Export data mapping (.xlsx)</button>
+    <p class="dme-status" id="data-mapping-status" hidden></p>
+  </div>
+</section>
+
+<style>
+  .data-mapping-export { margin: var(--space-4) 0; }
+  :global(.dme-card) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-1);
+  }
+  :global(.dme-title) { margin: 0 0 var(--space-2); font-size: 1.0625rem; }
+  :global(.dme-hint) { margin: 0 0 var(--space-3); color: var(--text-dim); font-size: 0.875rem; max-width: 70ch; }
+  :global(.dme-btn) {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    min-height: 44px; padding: 0 var(--space-4);
+    border: 1px solid var(--brand); border-radius: var(--radius-md);
+    background: var(--brand); color: var(--surface); font-size: 0.9375rem; font-weight: 600;
+    cursor: pointer;
+  }
+  :global(.dme-btn:hover:not(:disabled)) { filter: brightness(1.05); }
+  :global(.dme-btn:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+  :global(.dme-btn:disabled) { opacity: .5; cursor: not-allowed; }
+  :global(.dme-status) { margin: var(--space-2) 0 0; font-size: 0.8125rem; }
+  :global(.dme-status[data-tone="error"]) { color: var(--danger); }
+  :global(.dme-status[data-tone="ok"]) { color: var(--ok); }
+</style>
+
+<script>
+  interface GdprItem {
+    clause_key?: string; title?: string; position?: number;
+    status?: string; required?: boolean; body?: string;
+  }
+  interface GdprSnap { summary?: any; hasResult?: boolean; }
+  interface Preset {
+    purposes?: string[]; data_categories?: string[]; data_subject_categories?: string[];
+    subprocessor_categories?: string[]; transfer_mode?: string;
+    security_measures?: string[];
+  }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__gdpr) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+
+  function hasResult(snap: GdprSnap | null): boolean {
+    return !!(snap && snap.hasResult && snap.summary);
+  }
+
+  function joinList(arr: unknown): string {
+    return Array.isArray(arr) ? arr.map((x) => String(x || '')).filter(Boolean).join('; ') : '';
+  }
+
+  async function exportExcel(items: GdprItem[], preset: Preset, templateVersion: string) {
+    // 动态 import 字面量：Vite 拆成独立 chunk，首屏不加载 xlsx。
+    const XLSX = await import('xlsx');
+
+    const headers = [
+      'Position', 'Clause Key', 'Title', 'Status', 'Required',
+      'Processing Purposes', 'Data Categories', 'Data Subjects',
+      'Sub-processors', 'Transfer Path', 'Security Measures', 'Template Version'
+    ];
+    const transferLabel = preset.transfer_mode === 'third_country_scc'
+      ? 'Outside EEA with SCCs'
+      : 'EEA only';
+    const rows = items.map((it) => [
+      String(it.position ?? ''),
+      String(it.clause_key || ''),
+      String(it.title || ''),
+      it.status === 'warning' ? 'Needs review' : String(it.status || 'ok'),
+      it.required === false ? 'Optional' : 'Required',
+      joinList(preset.purposes),
+      joinList(preset.data_categories),
+      joinList(preset.data_subject_categories),
+      joinList(preset.subprocessor_categories),
+      transferLabel,
+      joinList(preset.security_measures),
+      templateVersion,
+    ]);
+
+    const aoa = [headers, ...rows];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Data Mapping');
+    XLSX.writeFile(wb, 'dpa-data-mapping.xlsx');
+  }
+
+  function bind() {
+    const api = (window as any).__gdpr;
+    const store = (window as any).GdprStore;
+    const btn = document.getElementById('data-mapping-btn') as HTMLButtonElement | null;
+    const hint = document.getElementById('data-mapping-hint');
+    const status = document.getElementById('data-mapping-status');
+    if (!btn) return;
+
+    const setStatus = (text: string, tone: 'ok' | 'error' | '') => {
+      if (!status) return;
+      status.textContent = text;
+      status.hidden = !text;
+      if (tone) status.setAttribute('data-tone', tone); else status.removeAttribute('data-tone');
+    };
+
+    const refresh = () => {
+      const snap: GdprSnap | null = api.getResult ? api.getResult() : null;
+      const ok = hasResult(snap);
+      btn.disabled = !ok;
+      if (hint) hint.textContent = ok
+        ? 'Export the current draft\u2019s clause-level data mapping to an Excel file. Generated locally in your browser; nothing is uploaded.'
+        : 'Generate a draft to export the clause-level data mapping as a spreadsheet.';
+    };
+    refresh();
+    if (api.onResult) api.onResult(() => refresh());
+
+    btn.addEventListener('click', async () => {
+      const snap: GdprSnap | null = api.getResult ? api.getResult() : null;
+      if (!hasResult(snap)) return;
+      const items: GdprItem[] = api.getItems ? api.getItems() : [];
+      const plan = store && typeof store.getPlanCurrent === 'function' ? store.getPlanCurrent() : null;
+      const preset: Preset = (plan && plan.preset) || {};
+      const templateVersion = (snap.summary && snap.summary.template_version) ? String(snap.summary.template_version) : '';
+
+      btn.disabled = true;
+      setStatus('Generating spreadsheet\u2026', '');
+      try {
+        await exportExcel(items, preset, templateVersion);
+        setStatus('Spreadsheet downloaded (generated locally, not uploaded).', 'ok');
+      } catch (err) {
+        // Experience 100005187：加载失败走明确失败分支，停止处理，禁止输出模拟数据冒充成功。
+        setStatus('Excel export failed: the spreadsheet library could not be loaded. Try again, or use Copy / Print to capture the draft.', 'error');
+      } finally {
+        btn.disabled = false;
+        refresh();
+      }
+    });
+  }
+
+  ready(bind);
+</script>

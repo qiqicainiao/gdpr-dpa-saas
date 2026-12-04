@@ -1,0 +1,196 @@
+---
+// F3-3 gdpr-dpa-saas: 两版条款结构 diff（基于版本快照，不含正文文本）。
+// 快照由 app.js 在每次生成成功后写入（新 key gdpr-dpa-saas_clause_snapshots），每客户最多 5 条。
+import { diffClauseSnapshots, type ClauseSnapshot, type ClauseDiff } from '../../lib/dpa/clause-diff';
+---
+<section class="vr-ui clause-comparer" id="clause-comparer" aria-live="polite">
+  <div class="cc-card">
+    <h2 class="cc-title">Compare draft versions</h2>
+    <p class="cc-hint" id="clause-comparer-hint">Generate at least two drafts for the same customer to compare clause changes. Full clause text is not stored locally, so this is a structural diff (clause key, title, status), not a word-by-word text diff.</p>
+    <div class="cc-controls" id="clause-comparer-controls" hidden>
+      <label>Compare
+        <select id="cc-old"></select>
+      </label>
+      <span class="cc-arrow">&rarr;</span>
+      <label>with
+        <select id="cc-new"></select>
+      </label>
+    </div>
+    <div class="cc-result" id="clause-comparer-result" hidden></div>
+  </div>
+</section>
+
+<style>
+  .clause-comparer { margin: var(--space-4) 0; }
+  :global(.cc-card) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-1);
+  }
+  :global(.cc-title) { margin: 0 0 var(--space-2); font-size: 1.0625rem; }
+  :global(.cc-hint) { margin: 0 0 var(--space-3); color: var(--text-dim); font-size: 0.875rem; max-width: 72ch; }
+  :global(.cc-controls) { display: flex; align-items: flex-end; gap: var(--space-3); flex-wrap: wrap; margin: 0 0 var(--space-3); }
+  :global(.cc-controls label) { font-size: 0.8125rem; color: var(--text-dim); display: flex; flex-direction: column; gap: var(--space-1); }
+  :global(.cc-controls select) { min-height: 36px; padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 0.875rem; }
+  :global(.cc-arrow) { color: var(--text-dim); padding-bottom: var(--space-2); }
+  :global(.cc-result) { display: grid; gap: var(--space-3); }
+  :global(.cc-group) { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-3); }
+  :global(.cc-group h3) { margin: 0 0 var(--space-2); font-size: 0.9375rem; }
+  :global(.cc-group[data-tone="added"]) { border-left: 3px solid var(--ok); }
+  :global(.cc-group[data-tone="removed"]) { border-left: 3px solid var(--danger); }
+  :global(.cc-group[data-tone="changed"]) { border-left: 3px solid var(--warn); }
+  :global(.cc-group ul) { margin: 0; padding-left: var(--space-4); }
+  :global(.cc-group li) { margin: 0 0 var(--space-1); font-size: 0.875rem; }
+  :global(.cc-empty) { color: var(--text-dim); font-size: 0.875rem; }
+</style>
+
+<script>
+  import { diffClauseSnapshots, type ClauseSnapshot, type ClauseDiff } from '../../lib/dpa/clause-diff';
+
+  interface SnapStore { schema_version: number; snapshots: Record<string, ClauseSnapshot[]>; }
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__gdpr) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+
+  function currentCustomerRef(): string {
+    const sel = document.getElementById('customer-ref') as HTMLSelectElement | null;
+    return sel && sel.value ? sel.value : 'C01';
+  }
+
+  function fmtDate(ts: number): string {
+    try { return new Date(ts).toLocaleString(); } catch { return String(ts); }
+  }
+
+  function buildLi(text: string): HTMLLIElement {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }
+
+  function renderDiff(diff: ClauseDiff, oldSnap: ClauseSnapshot, newSnap: ClauseSnapshot) {
+    const result = document.getElementById('clause-comparer-result');
+    if (!result) return;
+    result.hidden = false;
+    result.textContent = '';
+
+    const totalChanges = diff.added.length + diff.removed.length + diff.statusChanged.length + diff.requiredChanged.length;
+    if (totalChanges === 0) {
+      const p = document.createElement('p');
+      p.className = 'cc-empty';
+      p.textContent = `No structural changes between ${fmtDate(oldSnap.timestamp)} and ${fmtDate(newSnap.timestamp)}.`;
+      result.appendChild(p);
+      return;
+    }
+
+    if (diff.templateChanged) {
+      const p = document.createElement('p');
+      p.textContent = `Template version changed: ${diff.oldTemplate} \u2192 ${diff.newTemplate}`;
+      p.style.margin = '0 0 var(--space-2)';
+      result.appendChild(p);
+    }
+
+    if (diff.added.length) {
+      const g = document.createElement('div'); g.className = 'cc-group'; g.setAttribute('data-tone', 'added');
+      const h = document.createElement('h3'); h.textContent = `Added (${diff.added.length})`; g.appendChild(h);
+      const ul = document.createElement('ul');
+      diff.added.forEach((k) => ul.appendChild(buildLi(k)));
+      g.appendChild(ul); result.appendChild(g);
+    }
+    if (diff.removed.length) {
+      const g = document.createElement('div'); g.className = 'cc-group'; g.setAttribute('data-tone', 'removed');
+      const h = document.createElement('h3'); h.textContent = `Removed (${diff.removed.length})`; g.appendChild(h);
+      const ul = document.createElement('ul');
+      diff.removed.forEach((k) => ul.appendChild(buildLi(k)));
+      g.appendChild(ul); result.appendChild(g);
+    }
+    if (diff.statusChanged.length) {
+      const g = document.createElement('div'); g.className = 'cc-group'; g.setAttribute('data-tone', 'changed');
+      const h = document.createElement('h3'); h.textContent = `Status changed (${diff.statusChanged.length})`; g.appendChild(h);
+      const ul = document.createElement('ul');
+      diff.statusChanged.forEach((c) => ul.appendChild(buildLi(`${c.clause_key}: ${c.from} \u2192 ${c.to}`)));
+      g.appendChild(ul); result.appendChild(g);
+    }
+    if (diff.requiredChanged.length) {
+      const g = document.createElement('div'); g.className = 'cc-group'; g.setAttribute('data-tone', 'changed');
+      const h = document.createElement('h3'); h.textContent = `Required flag changed (${diff.requiredChanged.length})`; g.appendChild(h);
+      const ul = document.createElement('ul');
+      diff.requiredChanged.forEach((c) => ul.appendChild(buildLi(`${c.clause_key}: ${c.from ? 'required' : 'optional'} \u2192 ${c.to ? 'required' : 'optional'}`)));
+      g.appendChild(ul); result.appendChild(g);
+    }
+  }
+
+  function bind() {
+    const api = (window as any).__gdpr;
+    if (!api) return;
+    const controls = document.getElementById('clause-comparer-controls');
+    const oldSel = document.getElementById('cc-old') as HTMLSelectElement | null;
+    const newSel = document.getElementById('cc-new') as HTMLSelectElement | null;
+    const hint = document.getElementById('clause-comparer-hint');
+    const result = document.getElementById('clause-comparer-result');
+    if (!controls || !oldSel || !newSel || !hint || !result) return;
+
+    let cached: ClauseSnapshot[] = [];
+
+    const loadSnapshots = (): ClauseSnapshot[] => {
+      const ref = currentCustomerRef();
+      const store: SnapStore = typeof api.getClauseSnapshots === 'function' ? api.getClauseSnapshots() : { schema_version: 1, snapshots: {} };
+      const list = store && store.snapshots && Array.isArray(store.snapshots[ref]) ? store.snapshots[ref] : [];
+      cached = list;
+      return list;
+    };
+
+    const populate = () => {
+      const list = loadSnapshots();
+      oldSel.textContent = '';
+      newSel.textContent = '';
+      if (list.length < 2) {
+        controls.hidden = true;
+        result.hidden = true;
+        hint.textContent = list.length === 0
+          ? 'No saved drafts yet for this customer. Generate a draft, then generate another for the same customer to compare changes.'
+          : 'Only one draft saved for this customer. Generate another draft for the same customer to compare clause changes.';
+        return;
+      }
+      controls.hidden = false;
+      hint.textContent = 'Compare two saved drafts for this customer. Structural diff only (clause key, title, status) \u2014 clause text is not stored locally.';
+      list.forEach((snap, i) => {
+        const label = `${fmtDate(snap.timestamp)} \u00b7 ${snap.template_version || 'n/a'} \u00b7 ${snap.clause_count} clauses`;
+        const o1 = document.createElement('option'); o1.value = String(i); o1.textContent = label; oldSel.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value = String(i); o2.textContent = label; newSel.appendChild(o2);
+      });
+      oldSel.value = '1'; // 旧版 = 倒数第二条
+      newSel.value = '0'; // 新版 = 最新
+      compare();
+    };
+
+    const compare = () => {
+      const oi = Number(oldSel.value), ni = Number(newSel.value);
+      if (!Number.isFinite(oi) || !Number.isFinite(ni) || oi === ni || !cached[oi] || !cached[ni]) {
+        result.hidden = true;
+        return;
+      }
+      // 保证旧版在前（时间较早的索引较大，因为 unshift）
+      const [oldSnap, newSnap] = oi > ni ? [cached[oi], cached[ni]] : [cached[ni], cached[oi]];
+      const diff = diffClauseSnapshots(oldSnap, newSnap);
+      renderDiff(diff, oldSnap, newSnap);
+    };
+
+    oldSel.addEventListener('change', compare);
+    newSel.addEventListener('change', compare);
+
+    populate();
+    if (api.onResult) api.onResult(() => populate());
+  }
+
+  ready(bind);
+</script>

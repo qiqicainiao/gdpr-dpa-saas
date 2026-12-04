@@ -1,6 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ConsentBanner from '../components/site/ConsentBanner.astro';
+import { getCollection } from 'astro:content';
+import Card from '../components/ui/Card.astro';
+import TemplateSwitcher from '../components/dpa/TemplateSwitcher.astro';
+import ClauseComparer from '../components/dpa/ClauseComparer.astro';
+import DataMappingExport from '../components/dpa/DataMappingExport.astro';
+import ClauseVersionNotice from '../components/dpa/ClauseVersionNotice.astro';
+
+const aEntries = (await getCollection('tools', ({ data }) => !data.noindex))
+  .filter((e) => e.data.intentLevel === 'A')
+  .slice(0, 3);
 
 const webApplicationJson = `  {
     "@context": "https://schema.org",
@@ -202,6 +212,8 @@ const faqJson = `  {
         <div class="workspace-grid">
 
           <form class="dpa-form" id="dpa-form" novalidate>
+            <p class="group-hint" id="dpa-prefill-note" hidden></p>
+            <TemplateSwitcher />
             <fieldset class="field-group">
               <legend>1 · Your customer (controller)</legend>
               <p class="group-hint">The EU or EEA business that buys your SaaS. Fields marked * are required.</p>
@@ -569,6 +581,12 @@ const faqJson = `  {
       </div>
     </section>
 
+    <div class="container">
+      <ClauseVersionNotice />
+      <DataMappingExport />
+      <ClauseComparer />
+    </div>
+
     <section class="method" id="how-it-works" aria-labelledby="how-title">
       <div class="container">
         <div class="method-grid">
@@ -698,6 +716,22 @@ const faqJson = `  {
       </div>
     </section>
 
+    {aEntries.length > 0 && (
+      <div class="container">
+        <section class="vr-ui home-guides" aria-labelledby="home-guides-title">
+          <h2 id="home-guides-title">Popular guides</h2>
+          <p class="home-guides__lede">DPA and data-processing guides for SaaS teams getting compliance right.</p>
+          <div class="home-guides__grid">
+            {aEntries.map((entry) => (
+              <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+                <p>{entry.data.description}</p>
+              </Card>
+            ))}
+          </div>
+        </section>
+      </div>
+    )}
+
     <div class="container">
       <ConsentBanner />
 
@@ -705,6 +739,14 @@ const faqJson = `  {
       <div class="paywall-overlay" id="paywall-overlay" hidden></div>
     </div>
   </main>
+
+<style>
+  .home-guides { margin-block: var(--space-8); }
+  .home-guides h2 { margin: 0 0 var(--space-2); font-size: 1.375rem; }
+  .home-guides__lede { margin: 0 0 var(--space-4); color: var(--text-dim); max-width: 60ch; }
+  .home-guides__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .home-guides__grid :global(p) { margin: 0; }
+</style>
 
   <Fragment slot="after-footer">
     <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>

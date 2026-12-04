@@ -14,14 +14,19 @@ export function initSelects(root = document) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'select-button';
+    // role=combobox 让 aria-haspopup/aria-required/aria-controls 落在受支持的角色上
+    // （原生 button 不支持 aria-required，axe aria-allowed-attr 会判 critical）。
+    button.setAttribute('role', 'combobox');
     button.setAttribute('aria-haspopup', 'listbox');
     button.setAttribute('aria-expanded', 'false');
-    if (labelId) button.setAttribute('aria-labelledby', labelId);
     if (describedBy) button.setAttribute('aria-describedby', describedBy);
     if (isRequired) button.setAttribute('aria-required', 'true');
 
     const valueSpan = document.createElement('span');
     valueSpan.className = 'select-value';
+    valueSpan.id = `${select.id}-value`;
+    // 可访问名必须包含按钮的可见文本（当前选项），否则 axe label-content-name-mismatch。
+    button.setAttribute('aria-labelledby', [labelId, valueSpan.id].filter(Boolean).join(' '));
 
     const caret = document.createElement('span');
     caret.className = 'select-caret';

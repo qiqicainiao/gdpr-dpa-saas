@@ -1,9 +1,11 @@
+import * as storage from './store.js?v=1.0.0';
+
 const SCHEMA_VERSION = 1;
 const MAX_ENTRIES = 20;
 
 export function loadHistory() {
   const cfg = window.__SITE_CONFIG__;
-  const raw = safeGet(cfg.HISTORY_KEY);
+  const raw = storage.getRaw(cfg.HISTORY_KEY);
   if (!raw) return [];
 
   let parsed = null;
@@ -35,14 +37,14 @@ export function saveHistory(entry) {
   }
 
   const trimmed = list.slice(0, MAX_ENTRIES);
-  safeSet(cfg.HISTORY_KEY, JSON.stringify(trimmed));
+  storage.set(cfg.HISTORY_KEY, trimmed);
   return trimmed;
 }
 
 export function removeHistory(uuid) {
   const cfg = window.__SITE_CONFIG__;
   const list = loadHistory().filter((item) => item.uuid !== uuid);
-  safeSet(cfg.HISTORY_KEY, JSON.stringify(list));
+  storage.set(cfg.HISTORY_KEY, list);
   return list;
 }
 
@@ -105,7 +107,7 @@ function migrate(item) {
 
 function quarantine(raw, reason) {
   const cfg = window.__SITE_CONFIG__;
-  const existing = safeGet(cfg.HISTORY_QUARANTINE_KEY);
+  const existing = storage.getRaw(cfg.HISTORY_QUARANTINE_KEY);
   let bucket = [];
   if (existing) {
     try {
@@ -116,8 +118,8 @@ function quarantine(raw, reason) {
     }
   }
   bucket.push({ ts: Date.now(), reason: reason, payload: String(raw).slice(0, 2000) });
-  safeSet(cfg.HISTORY_QUARANTINE_KEY, JSON.stringify(bucket.slice(-10)));
-  safeSet(cfg.HISTORY_KEY, JSON.stringify([]));
+  storage.set(cfg.HISTORY_QUARANTINE_KEY, bucket.slice(-10));
+  storage.set(cfg.HISTORY_KEY, []);
 }
 
 function uuid() {
@@ -126,21 +128,4 @@ function uuid() {
   }
   const pick = () => Math.random().toString(16).slice(2, 10);
   return `${pick()}-${pick()}-${pick()}-${pick()}`;
-}
-
-function safeGet(key) {
-  try {
-    return window.localStorage.getItem(key);
-  } catch (error) {
-    return null;
-  }
-}
-
-function safeSet(key, value) {
-  try {
-    window.localStorage.setItem(key, value);
-    return true;
-  } catch (error) {
-    return false;
-  }
 }

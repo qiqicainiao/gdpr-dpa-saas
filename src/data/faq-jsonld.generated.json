@@ -1,0 +1,273 @@
+{
+  "schema": "faq-page-jsonld.v1",
+  "source": "src/content/tools",
+  "generated_from": "visible markdown FAQ section",
+  "pages": {
+    "ccpa-dpa-california": [
+      {
+        "name": "Can one document serve as both a DPA and a service provider contract?",
+        "text": "Some vendors use a combined data processing addendum with a California schedule. That can work if the schedule keeps the CCPA terms separate and explicit, but a single blended clause usually leaves one framework under-specified."
+      },
+      {
+        "name": "Does CCPA require the vendor to notify its customer of a breach?",
+        "text": "The contract should require the provider to notify the business, because the business carries the consumer notice duties. A contractual notice clause is not the same thing as the breach rules that apply to the business itself."
+      },
+      {
+        "name": "Is a service provider automatically a processor under GDPR?",
+        "text": "No. A vendor can be a service provider in California and a controller for some processing under the GDPR, depending on who decides the purpose. Check each service before applying the same label."
+      },
+      {
+        "name": "Do consumers have rights against the service provider directly?",
+        "text": "Generally the service provider acts for the business, so consumer requests go to the business. The contract should require the provider to assist within the timeframe the business needs."
+      }
+    ],
+    "dpa-for-healthcare": [
+      {
+        "name": "Can a healthcare SaaS vendor sign a BAA and a DPA with the same customer?",
+        "text": "Yes. Where a customer is both a US covered entity and an EU controller, two instruments with clear scopes are cleaner than one merged document. Add a precedence clause so reviewers know which terms win on each topic."
+      },
+      {
+        "name": "Is a HIPAA authorisation the same as a GDPR consent?",
+        "text": "No. A HIPAA authorisation permits a specific use or disclosure of PHI, while GDPR consent is one possible legal basis for processing personal data and must meet its own conditions. Do not use one as a substitute for the other."
+      },
+      {
+        "name": "Does a BAA need to list subprocessors?",
+        "text": "HIPAA expects business associate agreements to flow down to subcontractors that create, receive, maintain or transmit PHI. A named list is good practice even where the regulation does not prescribe one, because the customer will ask for it during diligence."
+      },
+      {
+        "name": "What if the customer is unsure whether its data is PHI?",
+        "text": "Ask the customer to decide as the covered entity, and record the answer in the contract file. A vendor should not classify the customer's data for it; instead, offer a short questionnaire and keep the response as evidence."
+      }
+    ],
+    "dpa-liquidated-damages-clause": [
+      {
+        "name": "Can a DPA include both liquidated damages and an indemnity?",
+        "text": "Yes, if the drafting says how they interact. State whether the liquidated sum is a sole remedy for the defined event, or whether the controller can also claim general damages. Silence invites double recovery arguments."
+      },
+      {
+        "name": "Is a per-record price a good measure?",
+        "text": "It can be, if the rate reflects real notification and remediation costs and the clause explains the calculation. A rate far above any plausible cost is vulnerable to a penalty challenge."
+      },
+      {
+        "name": "Does GDPR require liquidated damages?",
+        "text": "No. Article 28 lists the required processor obligations but does not mandate a damages formula. The clause is a commercial choice, constrained by the governing law."
+      },
+      {
+        "name": "What happens if the clause is unenforceable?",
+        "text": "The usual outcome is that the court ignores the fixed sum and awards damages for proven loss. The controller loses the certainty it bargained for, which is why the drafting should stay conservative."
+      }
+    ],
+    "free-gdpr-dpa-generator": [
+      {
+        "name": "Is a free generator accurate?",
+        "text": "It can be accurate about structure and standard wording, but accuracy about your situation depends on the answers you give and the review that follows. Check every clause against the current law and your actual processing."
+      },
+      {
+        "name": "Can I use the output for both EU and UK customers?",
+        "text": "Only if the draft names both regimes and attaches the right transfer mechanism for each. A generic EU draft will not automatically work for a UK customer, so check the schedules."
+      },
+      {
+        "name": "Does the generator store my answers?",
+        "text": "That depends on the tool. Read the privacy notice and any retention statement before you start, and avoid entering information you would not put in an email to a stranger."
+      },
+      {
+        "name": "How long does a draft take?",
+        "text": "A basic draft usually takes minutes. The review, annexes and signature round take longer, and that is where most of the real work sits. This article is general information, not legal advice; check with counsel before relying on any generated draft."
+      }
+    ],
+    "gdpr-data-breach-notification-clause": [
+      {
+        "name": "Does the 72-hour rule apply to the processor directly?",
+        "text": "No. Article 33 places the 72-hour notification duty on the controller. The processor's separate duty is to notify the controller without undue delay, which is why the DPA needs its own timing rule."
+      },
+      {
+        "name": "Can a processor wait until a breach is confirmed?",
+        "text": "It should not. Becoming aware is usually treated as the point when there is a reasonable degree of certainty that a security incident has led to personal data being compromised. Waiting for a full forensic report is too late for the controller's clock."
+      },
+      {
+        "name": "How detailed must the first notice be?",
+        "text": "Enough for the controller to start its risk assessment: what happened, what data and people are involved, what has been done, and who to contact. Details can follow in updates."
+      },
+      {
+        "name": "Should the DPA include a breach register?",
+        "text": "Yes. Both sides benefit from a shared record of incidents, notices and decisions. It supports the controller's documentation duty and gives the processor evidence of a working process."
+      }
+    ],
+    "gdpr-dpa-checklist": [
+      {
+        "name": "Is 20 checks enough for every deal?",
+        "text": "It is a practical baseline for common SaaS and services deals, not a substitute for a risk assessment. High-risk processing, special category data or complex group structures need additional checks."
+      },
+      {
+        "name": "Can the checklist be used for UK GDPR?",
+        "text": "Most rows apply unchanged, because the UK GDPR mirrors the EU structure. Add the UK transfer mechanism and the correct supervisory authority before you sign."
+      },
+      {
+        "name": "What if the customer supplies its own DPA?",
+        "text": "Run the same checks against their draft. A customer template can be stronger on some points and silent on others, and the gaps matter more than the branding."
+      },
+      {
+        "name": "Who signs off the completed checklist?",
+        "text": "The owner of the checklist signs it off internally, and the authorised signatory signs the DPA. Keep the two records separate so it is clear who confirmed the facts and who bound the company. This page is general information, not legal advice; check with counsel before relying on the checklist."
+      }
+    ],
+    "gdpr-dpa-france": [
+      {
+        "name": "Can a French customer accept an English-only DPA?",
+        "text": "Often yes, if the contract states that English prevails and the customer's legal team has reviewed it. Larger French organisations usually ask for a French version anyway, so budget for translation rather than negotiating it after signature."
+      },
+      {
+        "name": "Is the CNIL the only regulator for a French subsidiary?",
+        "text": "The CNIL handles French establishments. A group with its main establishment elsewhere may deal with another lead authority, so check the customer's establishment before the DPA names a regulator."
+      },
+      {
+        "name": "Do employee data flows need a separate annex?",
+        "text": "Employee data processed for a French customer's HR system is still personal data, and the transfer analysis applies. Keep HR flows in the same DPA but flag them in the annex so a works council review does not stall the deal."
+      },
+      {
+        "name": "Does a French DPA change the breach timeline?",
+        "text": "The GDPR timeline does not change, but French customers often ask for an earlier internal deadline so they can meet their own notification duty. A 24- or 48-hour internal target is common and does not replace the legal obligation."
+      }
+    ],
+    "gdpr-dpa-template-uk": [
+      {
+        "name": "Is the EU DPA still valid in the UK?",
+        "text": "The EU GDPR no longer applies directly in the UK, but the UK GDPR mirrors much of it. A UK DPA should reference UK law rather than rely solely on the EU regulation."
+      },
+      {
+        "name": "Do we need a separate UK representative?",
+        "text": "Some non-UK controllers and processors need to appoint a UK representative under Article 27 of the UK GDPR. Check whether the entity has a UK establishment before signing."
+      },
+      {
+        "name": "Does the UK DPA cover Northern Ireland?",
+        "text": "Northern Ireland has its own transfer arrangements. If the customer processes data there, confirm whether the UK IDTA or a separate mechanism is required."
+      }
+    ],
+    "gdpr-dpa-vs-data-processing-agreement": [
+      {
+        "name": "Does DPA mean data protection authority in GDPR?",
+        "text": "Sometimes. The regulation refers to a supervisory authority rather than a DPA, but practitioners still use DPA for the regulator. Read the sentence: if it investigates or fines, it is the authority."
+      },
+      {
+        "name": "Can one document be both a DPA and an SCC?",
+        "text": "No. They are different instruments with different legal bases, although they are often combined in one contract pack with schedules. Keep the roles separate so a reviewer can see which clause does which job."
+      },
+      {
+        "name": "Is a DPIA part of the DPA?",
+        "text": "No. The DPIA is the controller's risk assessment; the DPA is the processor contract. The DPA may be referenced in the DPIA as evidence of safeguards."
+      },
+      {
+        "name": "Should the DPA and the privacy notice say the same things?",
+        "text": "They overlap but are not interchangeable. The privacy notice explains processing to data subjects; the DPA sets the processor's duties. Keep the wording consistent, but do not treat one as a substitute for the other."
+      }
+    ],
+    "gdpr-subprocessor-clause": [
+      {
+        "name": "Can the subprocessor list be a web page?",
+        "text": "Yes, if the DPA says where the list lives and commits to updating it. The page must be accessible to the customer and should show the subprocessor's role and location."
+      },
+      {
+        "name": "Does hiring a contractor count as a subprocessor?",
+        "text": "Usually yes, if the contractor processes personal data on the processor's behalf. Employment status does not change the GDPR analysis; the question is whether they handle customer personal data."
+      },
+      {
+        "name": "How much notice is reasonable for a new subprocessor?",
+        "text": "Thirty days is common in B2B SaaS. The key is that the notice period is stated and that the controller has a real chance to object before data is transferred."
+      },
+      {
+        "name": "Can a subprocessor be added without telling the customer?",
+        "text": "Only under specific authorisation, where the subprocessor was already named and approved. Under general authorisation, notice is part of the permission itself, so a quiet addition breaches the DPA."
+      }
+    ],
+    "hipaa-baa-template": [
+      {
+        "name": "Is there an official HHS BAA template?",
+        "text": "HHS publishes sample provisions and guidance rather than a single mandatory form. The parties draft the agreement, and the rule requires the terms rather than a specific document."
+      },
+      {
+        "name": "Can a GDPR DPA double as a BAA?",
+        "text": "Usually not. The role names, breach timelines and individual rights language differ. A vendor serving both markets can attach a BAA and a DPA as separate schedules to one master agreement."
+      },
+      {
+        "name": "Does a BAA cover paper records?",
+        "text": "The BAA covers protected health information generally, not only electronic records. The Security Rule safeguards apply to electronic PHI, while the privacy terms can reach paper files too."
+      },
+      {
+        "name": "Who signs the BAA?",
+        "text": "An authorised signatory of the covered entity and of the business associate. Check the legal entity name, because a brand name that does not match the contracting entity is a frequent defect."
+      }
+    ],
+    "is-a-dpa-required-for-saas": [
+      {
+        "name": "Is a DPA required if the customer is in the US?",
+        "text": "If the customer offers goods or services to people in the EU, GDPR can apply regardless of where the company is based. Many US controllers therefore ask for a GDPR-style DPA even when their local law does not require one."
+      },
+      {
+        "name": "Can a SaaS vendor use its own standard DPA?",
+        "text": "Yes. Most vendors publish a standard DPA and attach it to the master services agreement, as long as it meets Article 28(3) and the controller can review it."
+      },
+      {
+        "name": "Does the DPA cover subprocessors?",
+        "text": "It must. The DPA should list authorised subprocessors, require notice before changes, and impose equivalent obligations downstream."
+      },
+      {
+        "name": "Is a DPA needed before a free trial?",
+        "text": "If the trial processes real customer personal data, treat it as live processing and put the DPA in place first. A trial that uses only synthetic demo data is usually outside scope."
+      }
+    ],
+    "iso27001-dpa-for-enterprise": [
+      {
+        "name": "Is an ISO 27001 certificate enough for a DPA?",
+        "text": "No. It is useful evidence, but the DPA still needs the Article 28 processor terms, a security annex, subprocessor rules, transfer terms and deletion duties. The certificate supports the annex; it does not replace the contract."
+      },
+      {
+        "name": "Does ISO 27001 cover privacy requirements?",
+        "text": "It covers information security, including confidentiality of personal data, but it is not a privacy management standard. Use it alongside privacy-specific guidance, such as the NIST Privacy Framework, when the DPA needs to address purpose limitation, data minimisation and individual rights."
+      },
+      {
+        "name": "How often should a processor refresh its security evidence?",
+        "text": "At least annually, and after any material change such as a new hosting region, a major acquisition or a significant incident. Enterprise buyers often ask for evidence on the same cycle as their own vendor review."
+      },
+      {
+        "name": "Can a processor rely on a parent company's certificate?",
+        "text": "Only if the certificate scope actually includes the entity and the service in the contract. Check the scope statement and the legal entity named on the certificate before accepting it."
+      }
+    ],
+    "saas-dpa-for-fintech": [
+      {
+        "name": "Does a fintech startup need a DPA before its first bank customer?",
+        "text": "Usually yes. A bank customer will treat the startup as a processor and ask for an Article 28 agreement as part of onboarding. Having a reviewable DPA ready shortens procurement; a draft produced under deadline pressure usually contains gaps the bank will find."
+      },
+      {
+        "name": "Can a fintech DPA rely only on a SOC 2 report?",
+        "text": "No. A SOC 2 report is evidence about controls, not a contract. The DPA still needs the Article 28 terms, the security annex and the subprocessor and transfer clauses. The report supports the annex; it does not replace it."
+      },
+      {
+        "name": "Should the DPA name the cloud region?",
+        "text": "Yes, where the customer relies on localisation. Name the primary region, the support and backup regions, and the access model. A general statement that data is stored \"in the EU\" is too vague to verify."
+      },
+      {
+        "name": "Who pays for an on-site audit?",
+        "text": "It depends on the contract, and the DPA should say. A common split is that the vendor bears the cost of the first audit in a year and the customer bears repeat visits or extra scope. Leaving it unstated invites a dispute after the customer has booked travel."
+      }
+    ],
+    "who-signs-the-dpa-gdpr": [
+      {
+        "name": "Can a DPA be signed by email?",
+        "text": "Usually yes, if the parties agree that email is an acceptable method and the exchange is clear. Keep the full thread and the final PDF, because a bare \"agreed\" reply may be hard to prove later. For high-value or regulated deals, use an e-signature service that records identity and time."
+      },
+      {
+        "name": "Does the vendor's account manager sign?",
+        "text": "Only if the account manager holds delegated authority. In most companies the signatory is a director or legal officer, and the account manager's role is commercial, not corporate. Check the signatory list or ask for a power of attorney when the name is unfamiliar."
+      },
+      {
+        "name": "Is a company seal required?",
+        "text": "Many EU and UK contracts do not require a seal, and a valid signature from an authorised person is enough. Some jurisdictions and some state-owned customers still expect one. Ask the counterparty before circulating the final copy to avoid a second signature round."
+      },
+      {
+        "name": "What if the signatory leaves the company?",
+        "text": "The agreement survives the signatory's departure because the company, not the individual, is the party. Keep the signed copy and the authority record, and update the notice contact if the person was also the named contact. A change of signatory does not require a new DPA. This page is general information, not legal advice; check with counsel before signing."
+      }
+    ]
+  }
+}

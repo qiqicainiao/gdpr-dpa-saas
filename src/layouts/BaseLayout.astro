@@ -1,4 +1,5 @@
 ---
+import '../styles/tokens.css';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import AuthModal from '../components/site/AuthModal.astro';
@@ -25,6 +26,15 @@ interface Props {
   headerVariant?: 'index' | 'standard' | 'privacy' | 'terms';
   footerVariant?: 'index' | 'standard' | 'none';
   skipTo?: string;
+  // F2-3 increments (optional, additive only)
+  breadcrumb?: { label: string; href?: string }[];
+  pageType?: 'website' | 'landing' | 'guide' | 'faq' | 'article' | 'tool' | 'comparison' | 'blog';
+  datePublished?: string | Date;
+  dateModified?: string | Date;
+  authorName?: string;
+  ogImage?: string;
+  themeColor?: string;
+  citations?: { label: string; url: string }[];
 }
 
 const {
@@ -48,18 +58,66 @@ const {
   headerVariant = 'standard',
   footerVariant = 'standard',
   skipTo = '#main',
+  breadcrumb,
+  pageType,
+  datePublished,
+  dateModified,
+  authorName,
+  ogImage,
+  themeColor,
+  citations = [],
 } = Astro.props;
 
 const canonical = path ? `${CANONICAL_ORIGIN}${path}` : undefined;
 const v = ASSET_VERSIONS;
 const ogD = ogDescription ?? description;
 const twD = twitterDescription ?? ogD;
+
+// F2-3: additive JSON-LD only when the new props are supplied.
+const toIso = (value?: string | Date) =>
+  value instanceof Date ? value.toISOString() : value;
+const autoJsonLd: unknown[] = [];
+if (breadcrumb?.length) {
+  autoJsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumb.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.label,
+      ...(item.href ? { item: new URL(item.href, CANONICAL_ORIGIN).toString() } : {}),
+    })),
+  });
+}
+if (pageType && canonical) {
+  autoJsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': pageType === 'article' ? 'Article' : 'WebPage',
+    name: title,
+    description: ogD,
+    url: canonical,
+    ...(authorName ? { author: { '@type': 'Person', name: authorName } } : {}),
+    ...(datePublished ? { datePublished: toIso(datePublished) } : {}),
+    ...(datePublished || dateModified
+      ? { dateModified: toIso(dateModified ?? datePublished) }
+      : {}),
+    ...(citations.length
+      ? {
+          citation: citations.map((c) => ({ '@type': 'CreativeWork', name: c.label, url: c.url })),
+          isBasedOn: citations.map((c) => c.url),
+        }
+      : {}),
+  });
+}
+const allJsonLd = [...jsonLd, ...autoJsonLd.map((item) => JSON.stringify(item, null, 2))];
+const ogImageSrc = ogImage ?? OG_IMAGE;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {themeColor && <meta name="theme-color" content={themeColor} />}
   <title>{title}</title>
   <meta name="description" content={description}>
   {robots && <meta name="robots" content={robots} />}
@@ -73,18 +131,27 @@ const twD = twitterDescription ?? ogD;
       <meta property="og:title" content={title}>
       <meta property="og:description" content={ogD}>
       <meta property="og:url" content={canonical}>
-      <meta property="og:image" content={OG_IMAGE}>
+      <meta property="og:image" content={ogImageSrc}>
       <meta name="twitter:card" content={twitterCard}>
       <meta name="twitter:title" content={twitterTitle}>
       <meta name="twitter:description" content={twD}>
-      <meta name="twitter:image" content={OG_IMAGE}>
+      <meta name="twitter:image" content={ogImageSrc}>
+      {pageType === 'article' && datePublished && (
+        <meta property="article:published_time" content={toIso(datePublished)}>
+      )}
+      {pageType === 'article' && (datePublished || dateModified) && (
+        <meta property="article:modified_time" content={toIso(dateModified ?? datePublished)}>
+      )}
+      {pageType === 'article' && authorName && (
+        <meta property="article:author" content={authorName}>
+      )}
     </>
   )}
-  <link rel="stylesheet" href={`style.css?v=${v.styleCss}`}>
-  {showSiteConfig && <script is:inline src={`_site_config.js?v=${v.siteConfigJs}`}></script>}
+  <link rel="stylesheet" href={`/style.css?v=${v.styleCss}`}>
+  {showSiteConfig && <script is:inline src={`/_site_config.js?v=${v.siteConfigJs}`}></script>}
   {showVr && <script is:inline src={`/bff/js/vr-gdpr-dpa-saas.js?v=${v.vrJs}`} data-vr-site={ACCOUNT_SITE} defer></script>}
-  {showApp && <script is:inline type="module" src={`app.js?v=${v.appJs}`}></script>}
-  {jsonLd.map((item) => (
+  {showApp && <script is:inline type="module" src={`/app.js?v=${v.appJs}`}></script>}
+  {allJsonLd.map((item) => (
     <script type="application/ld+json" set:html={item}></script>
   ))}
   <link rel="stylesheet" href={`/bff/account-ui.css?v=${v.accountUiCss}`}>

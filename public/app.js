@@ -15,10 +15,14 @@ import {
   removeHistory,
   findHistory,
   createEntry
-} from './assets/js/history.js?v=0.3.2';
+} from './assets/js/history.js?v=0.3.3';
+import * as storage from './assets/js/store.js?v=1.0.0';
 import { renderHistoryPanel } from './assets/js/history-panel.js?v=0.3.2';
 import { initConsent } from './assets/js/consent.js?v=0.3.5';
 import { initCorrection, mountCorrections } from './assets/js/correction.js?v=0.3.4';
+
+// F3-0: local_uuid 一次生成、永不轮换（上报只用 subject_ref）。
+storage.getLocalUuid();
 
 const config = window.__SITE_CONFIG__;
 const MAX_SUBPROCESSORS = 10;
@@ -40,6 +44,155 @@ let activeRun = null;
 let lastResult = null;
 let countdownTimer = null;
 
+// F2-7: 长尾 CTA 带入的上下文（只来自白名单参数，不含任何表单字段值）。
+const prefill = { template: '', region: '', company_type: '' };
+const PREFILL_LABELS = {
+  template: { gdpr: 'GDPR template' },
+  region: { uk: 'United Kingdom' },
+  company_type: { saas: 'SaaS' }
+};
+
+// F3-3：向专属组件（TemplateSwitcher / ClauseComparer / DataMappingExport / ClauseVersionNotice）
+// 暴露只读/有限写通道。getResult 只传聚合摘要（不含条款正文）；getItems 含 body，仅用户主动的
+// 本地 Excel 导出用，不上传、不进埋点。版本快照 / 模板偏好经 storage 读写新 key，不碰现有
+// history / plan 键，不存条款正文（遵守 document text 不进本地存储的隐私设计）。
+const resultSubscribers = new Set();
+function gdprResultSnapshot() {
+  const r = lastResult;
+  if (!r) return null;
+  const s = r.summary || {};
+  return {
+    summary: {
+      document_title: s.document_title ? String(s.document_title) : '',
+      template_version: s.template_version ? String(s.template_version) : '',
+      coverage_ratio: typeof s.coverage_ratio === 'number' ? s.coverage_ratio : null,
+      warning_count: typeof s.warning_count === 'number' ? s.warning_count : 0
+    },
+    itemCount: Array.isArray(r.items) ? r.items.length : 0,
+    hasResult: true
+  };
+}
+function notifyResultSubscribers() {
+  const snap = gdprResultSnapshot();
+  resultSubscribers.forEach((cb) => { try { cb(snap); } catch { /* 订阅者异常不影响主流程 */ } });
+}
+
+const SNAPSHOT_KEY = (storage.STORE_PREFIX || 'gdpr-dpa-saas_') + 'clause_snapshots';
+const TEMPLATE_PREF_KEY = (storage.STORE_PREFIX || 'gdpr-dpa-saas_') + 'template_pref';
+const CLAUSE_PREF_KEY = (storage.STORE_PREFIX || 'gdpr-dpa-saas_') + 'clause_pref';
+const SNAPSHOT_MAX_PER_REF = 5;
+const SNAPSHOT_SCHEMA_VERSION = 1;
+
+function loadSnapshots() {
+  const raw = storage.get(SNAPSHOT_KEY, null);
+  if (!raw || typeof raw !== 'object') return { schema_version: SNAPSHOT_SCHEMA_VERSION, snapshots: {} };
+  if (raw.schema_version !== SNAPSHOT_SCHEMA_VERSION) return { schema_version: SNAPSHOT_SCHEMA_VERSION, snapshots: {} };
+  return raw;
+}
+function saveClauseSnapshot(customerRef, data) {
+  if (!customerRef || !data) return;
+  const items = Array.isArray(data.items) ? data.items : [];
+  const summary = data.summary || {};
+  const record = {
+    timestamp: Date.now(),
+    template_version: summary.template_version ? String(summary.template_version) : '',
+    clause_count: items.length,
+    warning_count: typeof summary.warning_count === 'number' ? summary.warning_count : 0,
+    coverage_ratio: typeof summary.coverage_ratio === 'number' ? summary.coverage_ratio : null,
+    clauses: items.map((item) => ({
+      clause_key: String(item.clause_key || ''),
+      title: String(item.title || ''),
+      position: Number(item.position) || 0,
+      required: item.required !== false,
+      status: String(item.status || 'ok')
+    }))
+  };
+  const store = loadSnapshots();
+  const list = Array.isArray(store.snapshots[customerRef]) ? store.snapshots[customerRef] : [];
+  // 与最新一条无结构变化（template_version + clause_count + clause_key 集合相同）则跳过，避免重复快照。
+  const prev = list[0];
+  if (prev) {
+    const prevKeys = (prev.clauses || []).map((c) => String(c.clause_key || '')).sort().join('|');
+    const curKeys = record.clauses.map((c) => c.clause_key).sort().join('|');
+    if (prev.template_version === record.template_version && prev.clause_count === record.clause_count && prevKeys === curKeys) {
+      return;
+    }
+  }
+  list.unshift(record);
+  store.snapshots[customerRef] = list.slice(0, SNAPSHOT_MAX_PER_REF);
+  storage.set(SNAPSHOT_KEY, store);
+}
+
+try {
+  window.GdprStore = Object.freeze({
+    get: (k, fb) => storage.get(k, fb),
+    getRaw: (k) => storage.getRaw(k),
+    list: (p) => storage.list(p),
+    getPlanCurrent: () => storage.getPlanCurrent()
+  });
+  window.__gdpr = Object.freeze({
+    getResult: () => gdprResultSnapshot(),
+    // 本地 Excel 导出用：返回本次生成的条款（含 body 正文）。仅用户主动点击导出时读取，不上传、不进埋点。
+    getItems: () => (lastResult && Array.isArray(lastResult.items) ? lastResult.items : []),
+    onResult: (cb) => {
+      if (typeof cb === 'function') resultSubscribers.add(cb);
+      return () => resultSubscribers.delete(cb);
+    },
+    getTemplatePref: () => { try { return String(storage.get(TEMPLATE_PREF_KEY, '') || ''); } catch { return ''; } },
+    setTemplatePref: (t) => {
+      try {
+        storage.set(TEMPLATE_PREF_KEY, String(t || ''));
+        prefill.template = String(t || '');
+      } catch { /* noop */ }
+    },
+    getClauseSnapshots: () => {
+      try { return loadSnapshots(); } catch { return { schema_version: SNAPSHOT_SCHEMA_VERSION, snapshots: {} }; }
+    },
+    getClausePreferences: () => {
+      try { return storage.get(CLAUSE_PREF_KEY, {}) || {}; } catch { return {}; }
+    }
+  });
+} catch { /* 非 window 上下文（SSR / 测试）静默降级 */ }
+
+function initPrefill() {
+  let params;
+  try {
+    params = new URLSearchParams(window.location.search);
+  } catch (error) {
+    return;
+  }
+  const labels = [];
+  Object.keys(PREFILL_LABELS).forEach((key) => {
+    const raw = params.get(key);
+    const label = raw && Object.prototype.hasOwnProperty.call(PREFILL_LABELS[key], raw)
+      ? PREFILL_LABELS[key][raw]
+      : '';
+    if (!label) return;
+    prefill[key] = raw;
+    labels.push(label);
+  });
+  // F2-7: region=uk 真实预填「客户国家」下拉（表单含 United Kingdom / GB 选项）；
+  // template / company_type 无对应表单控件，仅作上下文提示随请求归因，不自动生成。
+  const applied = [];
+  if (prefill.region === 'uk') {
+    const country = document.getElementById('controller-country');
+    const hasGb = country && Array.prototype.some.call(country.options, (o) => o.value === 'GB');
+    if (hasGb) {
+      country.value = 'GB';
+      if (typeof syncSelectLabel === 'function') syncSelectLabel(country);
+      country.dispatchEvent(new Event('change', { bubbles: true }));
+      applied.push('customer country set to United Kingdom');
+    }
+  }
+  if (labels.length === 0 && applied.length === 0) return;
+  const note = document.getElementById('dpa-prefill-note');
+  if (!note) return;
+  const parts = labels.slice();
+  if (applied.length) parts.push(applied.join('; '));
+  note.textContent = 'Prefilled from this guide: ' + parts.join(' · ') + '.';
+  note.hidden = false;
+}
+
 if (!config) {
 
   setStatus('server_error', 'Site configuration failed to load. Reload the page and try again.');
@@ -56,6 +209,7 @@ if (form) {
   bindResultActions();
   bindCustomerRef();
   refreshHistory();
+  initPrefill();
   initConsent();
   initCorrection({ getContext: currentContext });
   window.addEventListener('pagehide', () => {
@@ -521,6 +675,8 @@ async function generateDraft(run) {
   showToast('Draft generated. Review every clause before copying.', 'info');
 
   persistHistory(data, tail);
+  // 版本快照在 persistHistory 内写入；通知订阅放在写入之后，确保组件 onResult 读取到最新快照。
+  notifyResultSubscribers();
 
   resultRegion.scrollIntoView({ block: 'start', behavior: 'smooth' });
   document.getElementById('result-region-title')?.focus({ preventScroll: true });
@@ -612,6 +768,32 @@ function persistHistory(data, tail) {
   });
 
   saveHistory(entry);
+  // F3-0: 当前 DPA 方案（模板 + 条款集）；公司名/联系人/服务描述不进方案。
+  storage.savePlanCurrent({
+    source: 'dpa_generation',
+    customer_ref: entry.customer_ref,
+    ...(prefill.template || prefill.region || prefill.company_type ? { prefill: { ...prefill } } : {}),
+    template_version: entry.result_meta.template_version,
+    preset: entry.preset,
+    summary: {
+      clause_count: entry.result_meta.clause_count,
+      warning_count: entry.result_meta.warning_count,
+      coverage_ratio: entry.result_meta.coverage_ratio
+    },
+    clauses: items.map((item) => ({
+      clause_key: String(item.clause_key || ''),
+      title: String(item.title || ''),
+      position: Number(item.position) || 0,
+      required: item.required !== false,
+      status: String(item.status || 'ok')
+    })),
+    user_actions: { edited_clauses: 0 }
+  });
+  storage.trackPlanEvent('plan_save', {
+    site_id: config.SITE_ID,
+    clause_count: entry.result_meta.clause_count
+  });
+  saveClauseSnapshot(customerRef, data);
   refreshHistory();
 }
 
@@ -641,6 +823,11 @@ function loadWorkspace(entry) {
 function deleteWorkspace(entry) {
   if (!entry) return;
   removeHistory(entry.uuid);
+  // F3-0: 删除的正是当前方案时，一并清空方案对象。
+  const plan = storage.getPlanCurrent();
+  if (plan && plan.customer_ref === entry.customer_ref) {
+    storage.clearPlanCurrent();
+  }
   refreshHistory();
   showToast('Workspace ' + entry.customer_ref + ' removed.', 'info');
 }
@@ -692,6 +879,7 @@ function handleReset() {
     const feedback = document.getElementById('result-feedback');
     if (feedback) feedback.hidden = true;
     lastResult = null;
+    notifyResultSubscribers();
     clearCountdown();
     store.clearResult();
     setStatus('idle', 'No draft generated yet.');

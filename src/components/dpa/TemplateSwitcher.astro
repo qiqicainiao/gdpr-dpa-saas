@@ -1,0 +1,89 @@
+---
+// F3-3 gdpr-dpa-saas: 4 模板选择 + 本地偏好记忆。
+// 后端 /check 不接受 template 参数（manifest 无 template 字段、buildRequest 不含 template），
+// 故切换模板不改变生成结果；只做偏好记忆与归因（prefill.template），UI 诚实标注。
+const TEMPLATES = [
+  { value: 'gdpr', label: 'GDPR Article 28' },
+  { value: 'ccpa', label: 'CCPA' },
+  { value: 'hipaa_baa', label: 'HIPAA BAA' },
+  { value: 'iso27001', label: 'ISO 27001' },
+] as const;
+
+const BASE_NOTE =
+  'Current generator produces a GDPR Article 28 draft. CCPA / HIPAA BAA / ISO 27001 selections are saved as preferences only and do not change the generated draft until the service supports them.';
+---
+<fieldset class="field-group vr-ui template-switcher" id="template-switcher">
+  <legend>0 · Agreement template</legend>
+  <p class="group-hint">Pick the template you are drafting toward. Your choice is saved in this browser for the next visit.</p>
+  <div class="group-body">
+    <div class="field" role="radiogroup" aria-labelledby="template-switcher-label">
+      <p class="field-label" id="template-switcher-label">Template</p>
+      <div class="segmented" id="template-switcher-options">
+        {TEMPLATES.map((t, i) => (
+          <label>
+            <input type="radio" name="template_choice" value={t.value} checked={i === 0} />
+            <span>{t.label}</span>
+          </label>
+        ))}
+      </div>
+      <p class="template-note" id="template-switcher-note">{BASE_NOTE}</p>
+    </div>
+  </div>
+</fieldset>
+
+<style>
+  .template-switcher { margin: 0; }
+  :global(.template-note) {
+    font-size: 0.8125rem;
+    color: var(--text-dim);
+    margin: var(--space-2) 0 0;
+    max-width: 70ch;
+  }
+</style>
+
+<script>
+  const TEMPLATE_LABELS: Record<string, string> = {
+    gdpr: 'GDPR Article 28',
+    ccpa: 'CCPA',
+    hipaa_baa: 'HIPAA BAA',
+    iso27001: 'ISO 27001',
+  };
+  const BASE_NOTE =
+    'Current generator produces a GDPR Article 28 draft. CCPA / HIPAA BAA / ISO 27001 selections are saved as preferences only and do not change the generated draft until the service supports them.';
+
+  function ready(cb: () => void) {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      if (document.readyState !== 'loading' && (window as any).__gdpr) {
+        clearInterval(t);
+        try { cb(); } catch { /* noop */ }
+      } else if (n > 40) clearInterval(t);
+    }, 50);
+  }
+
+  function bind() {
+    const api = (window as any).__gdpr;
+    if (!api) return;
+    const root = document.getElementById('template-switcher');
+    if (!root) return;
+    const radios = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="template_choice"]'));
+    const note = document.getElementById('template-switcher-note');
+
+    const pref = typeof api.getTemplatePref === 'function' ? String(api.getTemplatePref() || '') : '';
+    if (pref) {
+      radios.forEach((r) => { if (r.value === pref) r.checked = true; });
+    }
+
+    radios.forEach((r) => {
+      r.addEventListener('change', () => {
+        if (!r.checked) return;
+        if (typeof api.setTemplatePref === 'function') api.setTemplatePref(r.value);
+        const label = TEMPLATE_LABELS[r.value] || r.value;
+        if (note) note.textContent = `Preference saved: ${label}. ${BASE_NOTE}`;
+      });
+    });
+  }
+
+  ready(bind);
+</script>
