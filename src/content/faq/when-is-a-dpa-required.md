@@ -1,5 +1,5 @@
 ---
-title: "When Is a DPA Required? GDPR Triggers for SaaS"
+title: "When Is a DPA Required for SaaS?"
 description: "A DPA is required when a vendor processes personal data for a customer. See common SaaS triggers, cross-border scenarios and narrow exceptions."
 slug: "when-is-a-dpa-required"
 category: "legal"

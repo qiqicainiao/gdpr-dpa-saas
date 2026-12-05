@@ -1,5 +1,5 @@
 ---
-title: "GDPR Data Breach Notification Clause in a DPA: 72 Hours and What to Say"
+title: "GDPR Data Breach Notification: 72 Hours and What to Say"
 description: "A breach notification clause sets how fast a processor tells the controller, what the notice contains, and how subprocessors are covered. See the wording."
 slug: "gdpr-data-breach-notification-clause"
 category: "guide"

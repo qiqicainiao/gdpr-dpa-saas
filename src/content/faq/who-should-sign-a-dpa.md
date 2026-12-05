@@ -1,5 +1,5 @@
 ---
-title: "Who Should Sign a DPA? Authorised Signatories"
+title: "Who Should Sign a DPA? Signatory Rules"
 description: "A DPA must be signed by an authorised representative of each legal entity. See who signs, how e-signatures work and how to fix wrong signers."
 slug: "who-should-sign-a-dpa"
 category: "process"

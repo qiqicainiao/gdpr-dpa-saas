@@ -1,5 +1,5 @@
 ---
-title: "What Is a DPA? Data Processing Agreement Explained"
+title: "What Is a DPA? Data Processing Agreement"
 description: "A DPA is the Article 28 contract between a controller and a processor. Learn what it covers, who it binds and what it must contain."
 slug: "what-is-a-dpa"
 category: "basics"

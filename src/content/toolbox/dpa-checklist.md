@@ -1,5 +1,5 @@
 ---
-title: "GDPR DPA checklist: what to confirm before both parties sign"
+title: "GDPR DPA Checklist: Confirm Before Both Sign"
 description: "Enter the parties, region and data flows, then get a pre-signature DPA checklist of the items to confirm. Draft only, not legal advice."
 slug: "dpa-checklist"
 category: "checklist"

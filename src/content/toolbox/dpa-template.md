@@ -1,5 +1,5 @@
 ---
-title: "UK GDPR DPA template comparison: UK, HIPAA BAA and a general SaaS DPA"
+title: "UK GDPR DPA Template: Compare UK, HIPAA and SaaS"
 description: "Compare the clause shape of a UK GDPR DPA template, a HIPAA BAA and a general SaaS DPA, then copy the differences that matter before you sign."
 slug: "dpa-template"
 category: "comparison"

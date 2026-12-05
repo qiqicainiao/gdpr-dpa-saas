@@ -1,5 +1,5 @@
 ---
-title: "GDPR subprocessor clause check: what your DPA should say"
+title: "GDPR Subprocessor Clause: What Your DPA Should Say"
 description: "Mark each subprocessor clause as present, needs change or missing, then get a clear should-have and should-fix list before signing."
 slug: "clause-check"
 category: "checklist"

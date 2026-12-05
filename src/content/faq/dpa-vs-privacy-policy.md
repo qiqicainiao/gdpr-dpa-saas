@@ -1,5 +1,5 @@
 ---
-title: "DPA vs Privacy Policy: What's the Difference?"
+title: "DPA vs Privacy Policy: Key Differences"
 description: "A DPA is a contract between businesses; a privacy policy is a public notice. See how they differ and why SaaS vendors usually need both."
 slug: "dpa-vs-privacy-policy"
 category: "basics"

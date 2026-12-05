@@ -1,5 +1,5 @@
 ---
-title: "GDPR DPA vs CCPA Service Provider Contract: What's the Difference?"
+title: "GDPR DPA vs CCPA: What's the Difference?"
 description: "Compare what GDPR Article 28 DPAs and CCPA service provider contracts require, where they overlap, and how SaaS vendors can cover both."
 slug: "gdpr-vs-ccpa-dpa-differences"
 category: "legal"
