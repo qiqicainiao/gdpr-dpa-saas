@@ -14,6 +14,7 @@ intentLevel: "B"
 prefill:
   - { key: "template", value: "gdpr" }
   - { key: "company_type", value: "enterprise" }
+prefillPath: "/calc/gdpr/_/enterprise"
 sources:
   - label: "ISO/IEC 27001 — Information security management"
     url: "https://www.iso.org/standard/27001"

@@ -21,6 +21,7 @@ prefill:
   - { key: "template", value: "standard" }
   - { key: "region", value: "eu" }
   - { key: "company_type", value: "saas" }
+prefillPath: "/calc/standard/eu/saas"
 sources:
   - label: "EUR-Lex — GDPR"
     url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj"

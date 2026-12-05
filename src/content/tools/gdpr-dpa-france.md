@@ -15,6 +15,7 @@ prefill:
   - { key: "template", value: "gdpr" }
   - { key: "region", value: "france" }
   - { key: "company_type", value: "saas" }
+prefillPath: "/calc/gdpr/france/saas"
 sources:
   - label: "CNIL — GDPR guidance"
     url: "https://www.cnil.fr/en/gdpr"

@@ -14,6 +14,7 @@ intentLevel: "B"
 prefill:
   - { key: "template", value: "gdpr" }
   - { key: "company_type", value: "saas" }
+prefillPath: "/calc/gdpr/_/saas"
 sources:
   - label: "EUR-Lex — Regulation (EU) 2016/679, Article 28"
     url: "https://eur-lex.europa.eu/"

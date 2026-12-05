@@ -8,6 +8,12 @@ import ClauseComparer from '../components/dpa/ClauseComparer.astro';
 import DataMappingExport from '../components/dpa/DataMappingExport.astro';
 import ClauseVersionNotice from '../components/dpa/ClauseVersionNotice.astro';
 
+interface Props {
+  toolPrefill?: Record<string, string> | null;
+  calcMode?: boolean;
+}
+const { toolPrefill = null, calcMode = false } = Astro.props;
+
 const aEntries = (await getCollection('tools', ({ data }) => !data.noindex))
   .filter((e) => e.data.intentLevel === 'A')
   .slice(0, 3);
@@ -165,6 +171,7 @@ const faqJson = `  {
   title="GDPR DPA Generator for SaaS — Article 28 Drafts"
   description="Generate a customer-specific GDPR Article 28 DPA draft for your SaaS. Review each clause, copy or print, and track up to 20 customers locally. Free."
   path="/"
+  robots={calcMode ? 'noindex, follow' : undefined}
   canonicalFirst={true}
   ogSiteName="GDPR DPA Generator"
   twitterCard="summary_large_image"
@@ -213,6 +220,7 @@ const faqJson = `  {
 
           <form class="dpa-form" id="dpa-form" novalidate>
             <p class="group-hint" id="dpa-prefill-note" hidden></p>
+    {toolPrefill && <script type="application/json" id="vr-prefill-data" set:html={JSON.stringify(toolPrefill)}></script>}
             <TemplateSwitcher />
             <fieldset class="field-group">
               <legend>1 · Your customer (controller)</legend>
@@ -723,7 +731,7 @@ const faqJson = `  {
           <p class="home-guides__lede">DPA and data-processing guides for SaaS teams getting compliance right.</p>
           <div class="home-guides__grid">
             {aEntries.map((entry) => (
-              <Card href={`/tools/${entry.id}`} title={entry.data.title}>
+              <Card href={`/tools/${entry.id}`} title={entry.data.title} icon="guide" cta="Read →">
                 <p>{entry.data.description}</p>
               </Card>
             ))}
@@ -742,9 +750,9 @@ const faqJson = `  {
 
 <style>
   .home-guides { margin-block: var(--space-8); }
-  .home-guides h2 { margin: 0 0 var(--space-2); font-size: 1.375rem; }
-  .home-guides__lede { margin: 0 0 var(--space-4); color: var(--text-dim); max-width: 60ch; }
-  .home-guides__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .home-guides h2 { margin: 0 0 var(--space-2); font-size: var(--fs-2xl); }
+  .home-guides__lede { margin: 0 0 var(--space-4); color: var(--text-dim); max-width: var(--measure); }
+  .home-guides__grid { display: grid; gap: var(--space-6) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
   .home-guides__grid :global(p) { margin: 0; }
 </style>
 

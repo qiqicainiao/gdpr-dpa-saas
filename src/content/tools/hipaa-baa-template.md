@@ -15,6 +15,7 @@ prefill:
   - { key: "template", value: "hipaa" }
   - { key: "region", value: "us" }
   - { key: "company_type", value: "healthcare" }
+prefillPath: "/calc/hipaa/us/healthcare"
 sources:
   - label: "HHS — Sample Business Associate Agreement Provisions"
     url: "https://www.hhs.gov/hipaa/for-professionals/covered-entities/sample-business-associate-agreement-provisions/index.html"

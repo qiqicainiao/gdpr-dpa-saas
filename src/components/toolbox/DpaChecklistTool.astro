@@ -1,0 +1,45 @@
+---
+// Pre-signature DPA checklist driven by parties, region and data flows.
+---
+
+<section class="tb-tool" data-tb-tool="dpa-checklist">
+  <h2>Build a pre-signature checklist</h2>
+  <p class="tb-lead">Describe the deal and the data flows. The checklist adds the items that apply before both parties sign.</p>
+
+  <div class="tb-grid2">
+    <div class="tb-field">
+      <label for="dc-controller">Controller legal name</label>
+      <input id="dc-controller" name="controller" type="text" placeholder="Customer Ltd" autocomplete="organization" />
+    </div>
+    <div class="tb-field">
+      <label for="dc-processor">Processor legal name</label>
+      <input id="dc-processor" name="processor" type="text" placeholder="Your SaaS Ltd" autocomplete="organization" />
+    </div>
+  </div>
+
+  <div class="tb-field">
+    <label for="dc-region">Primary region</label>
+    <select id="dc-region" name="region">
+      <option value="uk">United Kingdom</option>
+      <option value="eu">European Union</option>
+      <option value="us">United States</option>
+    </select>
+  </div>
+
+  <fieldset class="tb-group">
+    <legend>Data flows involved</legend>
+    <label class="tb-check"><input type="checkbox" data-flow="customer" checked /> <span>Customer or end-user personal data</span></label>
+    <label class="tb-check"><input type="checkbox" data-flow="employee" /> <span>Employee or candidate data</span></label>
+    <label class="tb-check"><input type="checkbox" data-flow="subprocessors" /> <span>Subprocessors handle the data</span></label>
+    <label class="tb-check"><input type="checkbox" data-flow="transfer" /> <span>International transfer outside the region</span></label>
+  </fieldset>
+
+  <div class="tb-actions">
+    <button type="button" class="tb-btn" data-action="build">Build the checklist</button>
+    <button type="button" class="tb-btn tb-btn--ghost" data-action="copy" hidden>Copy checklist</button>
+  </div>
+
+  <div class="tb-out" id="dc-result" aria-live="polite">
+    <p>Fill in the parties and flows, then build the checklist. Draft only, not legal advice.</p>
+  </div>
+</section>

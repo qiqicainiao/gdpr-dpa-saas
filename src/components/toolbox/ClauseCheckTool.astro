@@ -1,0 +1,40 @@
+---
+// Subprocessor clause review: present / needs change / missing.
+const CLAUSES = [
+  { id: 'auth', label: 'Prior written authorisation for subprocessors' },
+  { id: 'list', label: 'Named list or clear subprocessor categories' },
+  { id: 'notice', label: 'Advance notice of new subprocessors' },
+  { id: 'object', label: 'Objection right and its consequence' },
+  { id: 'flow', label: 'Flow-down of the same data protection duties' },
+  { id: 'liability', label: 'Processor remains liable for subprocessors' },
+  { id: 'transfer', label: 'International transfer mechanism is named' },
+  { id: 'audit', label: 'Security and audit duties flow down' },
+];
+---
+
+<section class="tb-tool" data-tb-tool="clause-check">
+  <h2>Review your subprocessor clauses</h2>
+  <p class="tb-lead">Mark each clause in your current draft. The output separates blocking gaps from wording fixes.</p>
+
+  <div class="tb-clauses">
+    {CLAUSES.map((clause) => (
+      <div class="tb-clause">
+        <label for={`cc-${clause.id}`}>{clause.label}</label>
+        <select id={`cc-${clause.id}`} data-clause={clause.id}>
+          <option value="present">Present</option>
+          <option value="change">Needs change</option>
+          <option value="missing">Missing</option>
+        </select>
+      </div>
+    ))}
+  </div>
+
+  <div class="tb-actions">
+    <button type="button" class="tb-btn" data-action="review">Review the gaps</button>
+    <button type="button" class="tb-btn tb-btn--ghost" data-action="copy" hidden>Copy findings</button>
+  </div>
+
+  <div class="tb-out" id="cc-result" aria-live="polite">
+    <p>Set each clause, then review. Draft only, not legal advice.</p>
+  </div>
+</section>

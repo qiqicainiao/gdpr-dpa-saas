@@ -14,6 +14,7 @@ intentLevel: "C"
 prefill:
   - { key: "template", value: "gdpr" }
   - { key: "region", value: "eu" }
+prefillPath: "/calc/gdpr/eu"
 sources:
   - label: "EUR-Lex — Regulation (EU) 2016/679"
     url: "https://eur-lex.europa.eu/"

@@ -1,0 +1,28 @@
+---
+// Scenario comparison: UK GDPR DPA vs HIPAA BAA vs general SaaS DPA.
+---
+
+<section class="tb-tool" data-tb-tool="dpa-template">
+  <h2>Compare DPA templates</h2>
+  <p class="tb-lead">Pick the framework the other side asked for. The table below shows what changes and which clauses are mandatory.</p>
+
+  <div class="tb-field">
+    <label for="dt-scenario">Requested framework</label>
+    <select id="dt-scenario" name="dpa-scenario">
+      <option value="uk">UK GDPR DPA</option>
+      <option value="baa">HIPAA BAA</option>
+      <option value="general">General SaaS DPA</option>
+    </select>
+  </div>
+
+  <div class="tb-actions">
+    <button type="button" class="tb-btn" data-action="compare">Show the differences</button>
+    <button type="button" class="tb-btn tb-btn--ghost" data-action="copy" hidden>Copy summary</button>
+  </div>
+
+  <div class="tb-out" id="dt-result" aria-live="polite">
+    <p>Choose a framework, then compare. Draft comparison only, not legal advice.</p>
+  </div>
+
+  <p class="tb-note">Draft comparison only. It does not create a contract and does not replace legal advice.</p>
+</section>

@@ -15,6 +15,7 @@ prefill:
   - { key: "template", value: "gdpr" }
   - { key: "region", value: "uk" }
   - { key: "company_type", value: "saas" }
+prefillPath: "/calc/gdpr/uk/saas"
 sources:
   - label: "ICO — Guide to the UK GDPR"
     url: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/"

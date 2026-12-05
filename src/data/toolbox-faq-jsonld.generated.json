@@ -1,0 +1,61 @@
+{
+  "schema": "faq-page-jsonld.v1",
+  "source": "src/content/toolbox",
+  "generated_from": "visible markdown FAQ section",
+  "pages": {
+    "clause-check": [
+      {
+        "name": "Do we need a separate contract with each subprocessor?",
+        "text": "You need written obligations that flow down the same data protection duties. That is often a separate subprocessor agreement, but it can also be a schedule or binding policy if it creates enforceable written duties. The key is that the obligations are written and can be evidenced."
+      },
+      {
+        "name": "Can a DPA list subprocessor categories instead of names?",
+        "text": "Yes, provided the controller can still give meaningful authorisation and receive notice of changes. Many enterprise buyers prefer named lists; categories with a change-notice process are common for fast-moving SaaS products. Be explicit about how notice is delivered."
+      },
+      {
+        "name": "What should the notice period for a new subprocessor be?",
+        "text": "There is no single statutory number. The contract should give the controller enough time to object, and the objection right should have a consequence, such as pausing the change or allowing termination. A period that is too short is easy to challenge."
+      },
+      {
+        "name": "Does this clause check certify my DPA?",
+        "text": "No. It only compares the clauses you mark against a common Article 28 checklist. It does not review the full contract, does not provide legal advice and does not guarantee compliance."
+      }
+    ],
+    "dpa-checklist": [
+      {
+        "name": "Can a DPA be signed before the security annex is ready?",
+        "text": "It is better to attach the annex first. A DPA that refers to a missing or undated annex creates an avoidable gap, and enterprise buyers often reject it at signature. If the annex is pending, record it as an open item with an owner and a date."
+      },
+      {
+        "name": "Who signs a DPA for a small SaaS company?",
+        "text": "Someone with authority to bind the company, usually a director or an authorised signatory. The checklist only reminds you to confirm authority and match the legal entity; it does not decide who should sign."
+      },
+      {
+        "name": "Does a signed DPA make processing compliant?",
+        "text": "No. A DPA records obligations; compliance also depends on how data is actually handled, secured and deleted. Treat the DPA as one control among many, and do not accept it as a guarantee of compliance."
+      },
+      {
+        "name": "Is this checklist legal advice?",
+        "text": "No. It is a drafting and review aid based on common Article 28 expectations. It does not replace a lawyer, does not create a contract and does not guarantee that a DPA is compliant."
+      }
+    ],
+    "dpa-template": [
+      {
+        "name": "Is a UK GDPR DPA template enough for a US customer?",
+        "text": "Not always. If the customer handles protected health information, they may also require a HIPAA BAA. If they transfer data internationally, the transfer mechanism matters too. Use the comparison to identify the extra questions, then confirm the final wording with a lawyer."
+      },
+      {
+        "name": "Can I sign one DPA that covers both UK GDPR and HIPAA?",
+        "text": "Some companies use a combined DPA plus BAA schedule. It is possible, but the clauses must be clearly separated because the frameworks use different definitions and breach timelines. Do not assume one framework's wording satisfies the other without a review."
+      },
+      {
+        "name": "What is the difference between a DPA and a BAA?",
+        "text": "A DPA is a data processing agreement used under frameworks such as UK GDPR. A BAA is a business associate agreement required under HIPAA. They overlap on safeguards and breach notice, but they are triggered by different laws and use different terminology."
+      },
+      {
+        "name": "Does this tool create a legally binding template?",
+        "text": "No. It produces a comparison and a draft outline only. It is not legal advice, it does not replace a lawyer, and it does not guarantee compliance with any regulation."
+      }
+    ]
+  }
+}

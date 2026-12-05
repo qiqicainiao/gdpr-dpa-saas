@@ -14,6 +14,7 @@ intentLevel: "B"
 prefill:
   - { key: "template", value: "gdpr" }
   - { key: "company_type", value: "healthcare" }
+prefillPath: "/calc/gdpr/_/healthcare"
 sources:
   - label: "HHS — HIPAA for Professionals"
     url: "https://www.hhs.gov/hipaa/"

@@ -14,6 +14,7 @@ intentLevel: "B"
 prefill:
   - { key: "template", value: "gdpr" }
   - { key: "company_type", value: "fintech" }
+prefillPath: "/calc/gdpr/_/fintech"
 sources:
   - label: "EUR-Lex — Regulation (EU) 2016/679"
     url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj"

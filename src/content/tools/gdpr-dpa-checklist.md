@@ -14,6 +14,7 @@ intentLevel: "C"
 prefill:
   - { key: "template", value: "gdpr" }
   - { key: "company_type", value: "saas" }
+prefillPath: "/calc/gdpr/_/saas"
 sources:
   - label: "EDPB — Guidelines and recommendations"
     url: "https://www.edpb.europa.eu/"

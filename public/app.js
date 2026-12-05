@@ -161,6 +161,16 @@ function initPrefill() {
   } catch (error) {
     return;
   }
+  /* V2：静态预填页（pathname）优先于 ?query */
+  try {
+    const dataEl = document.getElementById('vr-prefill-data');
+    if (dataEl) {
+      const pathPrefill = JSON.parse(dataEl.textContent || '{}');
+      Object.keys(pathPrefill).forEach((key) => {
+        if (pathPrefill[key] != null && pathPrefill[key] !== '') params.set(key, String(pathPrefill[key]));
+      });
+    }
+  } catch (error) {}
   const labels = [];
   Object.keys(PREFILL_LABELS).forEach((key) => {
     const raw = params.get(key);

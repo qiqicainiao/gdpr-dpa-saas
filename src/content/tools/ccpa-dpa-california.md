@@ -15,6 +15,7 @@ prefill:
   - { key: "template", value: "ccpa" }
   - { key: "region", value: "california" }
   - { key: "company_type", value: "saas" }
+prefillPath: "/calc/ccpa/california/saas"
 sources:
   - label: "California Attorney General — CCPA"
     url: "https://oag.ca.gov/privacy/ccpa"
