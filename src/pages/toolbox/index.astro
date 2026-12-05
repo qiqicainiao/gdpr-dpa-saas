@@ -18,7 +18,7 @@ const ICON_BY_STEP: Record<string, 'calculator' | 'guide' | 'comparison' | 'chec
 const entries = await getCollection('toolbox', ({ data }) => !data.noindex);
 const tools = entries
   .map((entry) => ({
-    href: `/toolbox/${entry.id}`,
+    href: `/toolbox/${entry.id}/`,
     title: entry.data.title,
     description: entry.data.description,
     sceneStep: entry.data.sceneStep,
@@ -26,7 +26,7 @@ const tools = entries
   }))
   .sort((a, b) => STEP_ORDER.indexOf(a.sceneStep as (typeof STEP_ORDER)[number]) - STEP_ORDER.indexOf(b.sceneStep as (typeof STEP_ORDER)[number]));
 
-const path = '/toolbox';
+const path = '/toolbox/';
 const breadcrumb = [
   { label: 'Home', href: '/' },
   { label: 'Toolbox' },

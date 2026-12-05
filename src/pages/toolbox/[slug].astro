@@ -46,10 +46,10 @@ const Tool = TOOL_COMPONENTS[entry.id];
 if (!Tool) throw new Error(`[toolbox] no local component registered for "${entry.id}"`);
 
 const nextEntry = nextTool ? allEntries.find((item) => item.id === nextTool) : undefined;
-const path = `/toolbox/${entry.id}`;
+const path = `/toolbox/${entry.id}/`;
 const breadcrumb = [
   { label: 'Home', href: '/' },
-  { label: 'Toolbox', href: '/toolbox' },
+  { label: 'Toolbox', href: '/toolbox/' },
   { label: title },
 ];
 
@@ -102,7 +102,7 @@ const jsonLd = faqItems.length
         <section class="tb-next" aria-labelledby="tb-next-title">
           <h2 id="tb-next-title">Next step</h2>
           <Card
-            href={`/toolbox/${nextEntry.id}`}
+            href={`/toolbox/${nextEntry.id}/`}
             title={nextEntry.data.title}
             icon={ICON_BY_STEP[nextEntry.data.sceneStep] ?? 'doc'}
             cta="Continue →"
@@ -112,7 +112,7 @@ const jsonLd = faqItems.length
         </section>
       )}
 
-      <p class="tb-back"><a href="/toolbox">← Back to the toolbox</a></p>
+      <p class="tb-back"><a href="/toolbox/">← Back to the toolbox</a></p>
     </Prose>
   </main>
 </BaseLayout>
