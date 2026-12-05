@@ -94,6 +94,10 @@ const jsonLd = faqItems.length
 
       <Content />
 
+      <p class="tb-footer-note">
+        Output is a draft checklist or comparison. It does not replace legal advice and does not guarantee compliance.
+      </p>
+
       {nextEntry && (
         <section class="tb-next" aria-labelledby="tb-next-title">
           <h2 id="tb-next-title">Next step</h2>
@@ -285,6 +289,13 @@ const jsonLd = faqItems.length
   }
   .tb-back {
     margin-top: var(--space-6);
+    font-size: var(--fs-sm);
+  }
+  .tb-footer-note {
+    margin-block: var(--space-6) 0;
+    padding-top: var(--space-3);
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
     font-size: var(--fs-sm);
   }
 </style>
