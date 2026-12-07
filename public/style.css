@@ -1724,6 +1724,10 @@ textarea::placeholder {
   flex-wrap: wrap;
   gap: var(--space-4);
   min-width: 0;
+  /* 桌面（>900px）下让导航与账号槽成组靠右：account-slot 移出 nav 后，
+     .header-inner 有 3 个子项，需用 auto 左外边距把 nav+slot 推到右侧，
+     保持与移出前一致的桌面视觉。≤900px 下 nav 为 flex-basis:100%，auto 无效。 */
+  margin-left: auto;
 }
 
 .account-slot {
@@ -2105,4 +2109,35 @@ body > .toast.ok {
   --auth-overlay:       rgba(30, 36, 33, 0.5);
 }
 
-/* rebuild trigger 2026-12-02 19:10:32Z */
+/* rebuild trigger 2026-12-07 —— account-slot 移出 nav + ≤900px 页头布局修复 */
+
+/* ==========================================================================
+   响应式页头（account-slot 错乱修复，2026-12-07 用户截图反馈）
+   --------------------------------------------------------------------------
+   根因：gdpr 有 7 个导航项，≤800px 时 .site-nav 换行变高（h 达 134~150px），
+   原本嵌在 nav 内的 .account-slot 作为最后一个 flex 子项被挤到 nav 末行，
+   视觉上掉到 header 中下部（slotY≈168，远超 header.top+75）。
+   修复：1) SiteHeader.astro 已把 account-slot 移出 nav，成为 .header-inner 直接子项；
+        2) 此处在 ≤900px 用 flex order 让 brand(1) + account-slot(2) 固定第一行两端，
+           nav(3) 以 flex-basis:100% 换到第二行全宽，彻底隔离导航换行对账号位的影响。
+   注意：此块必须置于文件末尾、@media (max-width:640px) 与 (max-width:420px) 之后，
+        三者特异性相同（均为 .header-inner），源顺序靠后者胜，才能覆盖 ≤640 的
+        flex-direction:column 与 ≤420 的宽度设置。
+   ========================================================================== */
+@media (max-width: 900px) {
+  .header-inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    row-gap: var(--space-2);
+  }
+
+  .brand { order: 1; }
+  .account-slot { order: 2; }
+  .header-inner > nav {
+    order: 3;
+    flex-basis: 100%;
+    width: 100%;
+  }
+}

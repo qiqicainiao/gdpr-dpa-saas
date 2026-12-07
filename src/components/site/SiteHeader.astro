@@ -19,7 +19,10 @@ const home = variant === 'index';
         <li><a href="/tools">Tools</a></li>
         <li><a href="/toolbox/">Toolbox</a></li>
       </ul>
-      <div class="account-slot" id="account-slot"></div>
     </nav>
+    <!-- account-slot 移出 nav：gdpr 有 7 个导航项，窄/中屏 nav 换行变高时，
+         嵌在 nav 内的 slot 会被挤到 nav 末行（视觉掉到 header 中下部）。
+         移出后配合 style.css ≤900px 的 flex order 固定到页头第一行右端。 -->
+    <div class="account-slot" id="account-slot"></div>
   </div>
 </header>
