@@ -1,0 +1,39 @@
+{
+    "version": 1,
+    "plans": [
+        {
+            "plan_code": "gdpr_pro_monthly",
+            "name": "Pro Monthly",
+            "tier": "pro",
+            "price_minor": 1200,
+            "minor_unit": 2,
+            "currency": "usd",
+            "billing_interval": "month",
+            "sellable": true,
+            "copy_key": ""
+        },
+        {
+            "plan_code": "gdpr_pro_yearly",
+            "name": "Pro Yearly",
+            "tier": "pro",
+            "price_minor": 9000,
+            "minor_unit": 2,
+            "currency": "usd",
+            "billing_interval": "year",
+            "sellable": true,
+            "copy_key": ""
+        }
+    ],
+    "copy": {
+        "en": []
+    },
+    "copy_missing": [
+        "gdpr_pro_monthly",
+        "gdpr_pro_yearly"
+    ],
+    "site_id": "gdpr-dpa-saas",
+    "lang": "en",
+    "generated_at": "2026-12-08T08:21:21+00:00",
+    "source_hash": "57f67526eed287cbd0bea91682ac086fc17f2130a8d9b745ae3e8319a610e6c6",
+    "source": "db"
+}
