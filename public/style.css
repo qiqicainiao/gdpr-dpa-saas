@@ -2141,3 +2141,16 @@ body > .toast.ok {
     width: 100%;
   }
 }
+/* ===== 2026-12-07 移动端登录态邮箱溢出修复：≤480px 隐藏邮箱文本，保留徽标与 Sign out =====
+   背景：共享 account-ui.css 只把 .account-who 限宽 110px 不隐藏，长邮箱在 360~440
+   会把 #account-slot 撑到第二行（甚至掉到 nav 下方）。这里在站点级覆盖隐藏邮箱，
+   槽位只剩徽标 + Sign out，窄屏可稳定与 brand 同行。用 id+class 特异性压过
+   account-ui.css 的单 class 规则（即使 account-ui.css 后加载也生效）。 */
+@media (max-width: 480px) {
+  #account-slot .account-who { display: none; }
+  /* 首行空间不足时压缩品牌区并允许文字换行，不让整个账号槽掉到第二行。 */
+  .header-inner { column-gap: var(--space-2); }
+  .brand { flex: 1 1 0; min-width: 0; line-height: 1.25; }
+  .brand > span { min-width: 0; }
+  .account-slot { flex: 0 0 auto; }
+}

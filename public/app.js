@@ -4,7 +4,7 @@ import {
   setFieldError,
   clearFieldError,
   showToast
-} from './assets/js/ui.js?v=0.3.2';
+} from './assets/js/ui.js?v=0.3.3';
 import { requestCheck, traceTail } from './assets/js/api.js?v=0.3.3';
 import { createStore } from './assets/js/state.js?v=0.3.2';
 import { buildRequest, buildPreset, applyPreset } from './assets/js/payload.js?v=0.3.2';
