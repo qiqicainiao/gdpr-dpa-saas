@@ -34,10 +34,10 @@ const webpageJson = `  {
 ---
 <BaseLayout
   title="Pricing | GDPR DPA Generator for SaaS"
-  description="Free plan with no daily limit — plus paid plans listed below."
+  description="Free plan: 3 DPA drafts a day — plus paid plans listed below."
   path="/pricing"
-  ogDescription="Free plan with no daily limit — plus paid plans listed below."
-  twitterDescription="Free plan with no daily limit — plus paid plans listed below."
+  ogDescription="Free plan: 3 DPA drafts a day — plus paid plans listed below."
+  twitterDescription="Free plan: 3 DPA drafts a day — plus paid plans listed below."
   jsonLd={[breadcrumbJson, webpageJson]}
   dataPage="pricing"
 >
@@ -47,7 +47,7 @@ const webpageJson = `  {
         <h1 class="pricing-title">Pricing</h1>
 
         <section id="pricing-free-note">
-          <p>Free plan with no daily limit — plus paid plans listed below.</p>
+          <p>Free plan: 3 DPA drafts a day — plus paid plans listed below.</p>
           <p>Prices are in USD. Paid plans are billed through Creem, our merchant of record.</p>
         </section>
 
@@ -60,18 +60,18 @@ const webpageJson = `  {
 
         <section id="pricing-published" translate="no">
           <h2>Price list</h2>
-          <p>Free plan: no daily limit during launch. Paid plans are billed through Creem.</p>
+          <p>Free plan: 3 DPA drafts a day. Paid plans are billed through Creem.</p>
           <table aria-label="Published price list">
             <thead><tr><th>Plan</th><th>Price</th></tr></thead>
             <tbody>
-              <tr><td>Free — no daily limit during launch</td><td>Free</td></tr>
+              <tr><td>Free — 3 DPA drafts a day</td><td>Free</td></tr>
               {publishedPlans.map((p) => (
                 <tr><td>{p.name}</td><td>{money(p)}{intervalLabel(p.billing_interval)}</td></tr>
               ))}
             </tbody>
           </table>
           <p>Prices are in USD, catalog version {pricingManifest.version}. Payments are handled by Creem, which acts as merchant of record and issues invoices. Monthly and yearly plans renew automatically until cancelled; you can cancel any time in the Creem customer portal.</p>
-          <noscript><p>Price list (catalog v{pricingManifest.version}): Free — no daily limit during launch. {publishedPlans.map((p) => `${p.name} ${money(p)}${intervalLabel(p.billing_interval)}`).join(' · ')}. Prices in USD; paid plans are billed through Creem.</p></noscript>
+          <noscript><p>Price list (catalog v{pricingManifest.version}): Free — 3 DPA drafts a day. {publishedPlans.map((p) => `${p.name} ${money(p)}${intervalLabel(p.billing_interval)}`).join(' · ')}. Prices in USD; paid plans are billed through Creem.</p></noscript>
         </section>
 
         <p class="pricing-related">

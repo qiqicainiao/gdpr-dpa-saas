@@ -8,6 +8,6 @@ export const ASSET_VERSIONS = {
   siteConfigJs: '0.3.5',
   vrJs: '3.0.0',
   appJs: '0.3.14',
-  accountJs: '3.5.3',
+  accountJs: '3.6.0',
   accountUiCss: '3.6.3',
 } as const;
