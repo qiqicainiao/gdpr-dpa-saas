@@ -1,5 +1,5 @@
 {
-    "version": 1,
+    "version": 2,
     "plans": [
         {
             "plan_code": "gdpr_pro_monthly",
@@ -33,7 +33,7 @@
     ],
     "site_id": "gdpr-dpa-saas",
     "lang": "en",
-    "generated_at": "2026-12-08T08:21:21+00:00",
-    "source_hash": "57f67526eed287cbd0bea91682ac086fc17f2130a8d9b745ae3e8319a610e6c6",
+    "generated_at": "2026-12-08T11:01:01+00:00",
+    "source_hash": "d2a867e8bbea72a6cb561081e2b9c188d3589dabc733e0b058a7ea5abdb67609",
     "source": "db"
 }
