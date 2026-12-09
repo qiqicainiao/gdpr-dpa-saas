@@ -152,7 +152,7 @@ const faqJson = `  {
         "name": "Is this generator free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "All generator features are free in this MVP. There is no account, no payment step and no locked section."
+          "text": "The first 3 DPA drafts each day are free and need no account. Optional Pro plans ($12/month or $90/year) remove the daily cap; billing runs through Creem as merchant of record."
         }
       },
       {
@@ -169,14 +169,14 @@ const faqJson = `  {
 ---
 <BaseLayout
   title="GDPR DPA Generator for SaaS — Article 28 Drafts"
-  description="Generate a customer-specific GDPR Article 28 DPA draft for your SaaS. Review each clause, copy or print, and track up to 20 customers locally. Free."
+  description="Generate a customer-specific GDPR Article 28 DPA draft for your SaaS. Review each clause, copy or print, and track up to 20 customers locally. Free tier: 3 drafts a day."
   path="/"
   robots={calcMode ? 'noindex, follow' : undefined}
   canonicalFirst={true}
   ogSiteName="GDPR DPA Generator"
   twitterCard="summary_large_image"
   twitterTitle="GDPR DPA Generator for SaaS"
-  twitterDescription="Customer-specific Article 28 DPA drafts: review each clause, copy or print, keep a local workspace. Free in this MVP."
+  twitterDescription="Customer-specific Article 28 DPA drafts: review each clause, copy or print, keep a local workspace. Free tier: 3 drafts a day; Pro plans available."
   jsonLd={[webApplicationJson, howToJson, faqJson]}
   showVr={true}
   showApp={true}
@@ -194,7 +194,7 @@ const faqJson = `  {
             <a class="btn btn-primary" href="#generator">Start a customer draft</a>
             <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
           </div>
-          <p class="free-badge">All generator features are free in this MVP.</p>
+          <p class="free-badge">Free tier: 3 DPA drafts a day. Pro plans remove the daily cap.</p>
         </div>
         <aside class="scope-card" aria-labelledby="scope-title">
           <h2 id="scope-title">Built for this scope</h2>
@@ -711,7 +711,7 @@ const faqJson = `  {
           <details>
             <summary>Is this generator free?</summary>
             <div class="faq-answer"><div class="faq-answer-inner">
-              <p>All generator features are free in this MVP. There is no account, no payment step and no locked section.</p>
+              <p>Yes for the first 3 drafts each day, and no account is needed for those. Pro plans ($12/month or $90/year) remove the daily cap; billing runs through Creem as merchant of record.</p>
             </div></div>
           </details>
           <details>
