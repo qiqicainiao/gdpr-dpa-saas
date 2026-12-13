@@ -18,7 +18,7 @@ import {
 } from './assets/js/history.js?v=0.3.3';
 import * as storage from './assets/js/store.js?v=1.0.0';
 import { renderHistoryPanel } from './assets/js/history-panel.js?v=0.3.2';
-import { initConsent } from './assets/js/consent.js?v=0.3.5';
+import { initConsent } from './assets/js/consent.js?v=0.3.6';
 import { initCorrection, mountCorrections } from './assets/js/correction.js?v=0.3.4';
 
 // F3-0: local_uuid 一次生成、永不轮换（上报只用 subject_ref）。
