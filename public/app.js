@@ -589,6 +589,8 @@ async function handleSubmit(event) {
 
   const run = window.VR.run('gdpr-dpa-saas');
   activeRun = run;
+  // 信号 3：点击「Generate」= 提交意图（SDK 3.1.0 起 input 与 submit 分开上报）
+  run.submit();
   try {
     await generateDraft(run);
   } catch (error) {
