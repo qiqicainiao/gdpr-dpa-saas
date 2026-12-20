@@ -24,9 +24,9 @@
   --space-16: 64px;
 
   /* radius */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
 
   --shadow-result: 0 1px 2px rgb(30 36 33 / 8%);
 
@@ -61,6 +61,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* D1.2：表单控件默认 UA 字体（Arial）会变成第 3 个字体族，统一继承站点字体 */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 h1,
 h2,
 h3,
@@ -80,7 +88,7 @@ h2 {
 }
 
 h3 {
-  font-size: 20px;
+  font-size: 24px;
 }
 
 h4 {
@@ -170,7 +178,7 @@ hr {
 
 .eyebrow {
   margin: 0 0 var(--space-3);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -248,7 +256,7 @@ hr {
   min-height: 44px;
   color: var(--color-ink);
   text-decoration: none;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .site-nav a:hover {
@@ -287,7 +295,7 @@ hr {
   margin-top: var(--space-8);
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -341,7 +349,7 @@ hr {
 .scope-card ul {
   margin: 0;
   padding-left: 20px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .free-badge {
@@ -447,7 +455,7 @@ hr {
 .field-label {
   display: block;
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -523,7 +531,7 @@ textarea::placeholder {
   gap: var(--space-2);
   min-height: 44px;
   padding: var(--space-2) 0;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -533,6 +541,38 @@ textarea::placeholder {
   height: 18px;
   margin: 3px 0 0;
   accent-color: var(--color-accent);
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.option input[type="radio"] {
+  border-radius: 999px;
+}
+.option input:checked {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.option input[type="checkbox"]:checked::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 5px;
+  margin: 4px 0 0 3px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg);
+}
+.option input[type="radio"]:checked::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 5px;
+  border-radius: 999px;
+  background: #fff;
 }
 
 /* segmented control */
@@ -663,7 +703,7 @@ textarea::placeholder {
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border-radius: 2px;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -708,7 +748,7 @@ textarea::placeholder {
 
 .repeater-head {
   background: var(--color-surface-subtle);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -802,7 +842,7 @@ textarea::placeholder {
 .build-note {
   flex-basis: 100%;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -816,7 +856,7 @@ textarea::placeholder {
   min-height: 44px;
   padding: 0 var(--space-6);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   text-decoration: none;
   border-radius: var(--radius-sm);
@@ -908,7 +948,7 @@ textarea::placeholder {
 
 .history-foot {
   margin-top: var(--space-3);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -920,7 +960,7 @@ textarea::placeholder {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-size: 15px;
+  font-size: 16px;
   scroll-margin-top: var(--space-4);
 }
 
@@ -977,7 +1017,7 @@ textarea::placeholder {
 }
 
 .result-head h2 {
-  font-size: 26px;
+  font-size: 28px;
 }
 
 .result-head p {
@@ -1024,7 +1064,7 @@ textarea::placeholder {
 }
 
 .result-body h2 {
-  font-size: 22px;
+  font-size: 24px;
   margin-bottom: var(--space-2);
 }
 
@@ -1131,7 +1171,7 @@ textarea::placeholder {
 }
 
 .method-block h3 {
-  font-size: 17px;
+  font-size: 18px;
   margin: var(--space-6) 0 var(--space-2);
 }
 
@@ -1145,7 +1185,7 @@ textarea::placeholder {
   background: var(--color-surface-subtle);
   border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-sm);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .quote-block p:last-child {
@@ -1209,7 +1249,7 @@ textarea::placeholder {
 .faq summary::after {
   content: "+";
   flex: none;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 400;
   line-height: 1;
   color: var(--color-accent);
@@ -1236,7 +1276,7 @@ textarea::placeholder {
 .faq-answer p {
   max-width: var(--measure);
   padding-bottom: var(--space-4);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-muted);
 }
 
@@ -1271,7 +1311,7 @@ textarea::placeholder {
 .consent-title {
   display: block;
   margin: 0 0 var(--space-2);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-ink);
 }
@@ -1338,7 +1378,7 @@ textarea::placeholder {
 }
 
 .page-header p {
-  font-size: 17px;
+  font-size: 18px;
   color: var(--color-muted);
 }
 
@@ -1347,7 +1387,7 @@ textarea::placeholder {
 }
 
 .prose h2 {
-  font-size: 22px;
+  font-size: 24px;
   margin: var(--space-8) 0 var(--space-3);
 }
 
@@ -1356,7 +1396,7 @@ textarea::placeholder {
 }
 
 .prose h3 {
-  font-size: 17px;
+  font-size: 18px;
   margin: var(--space-6) 0 var(--space-2);
 }
 
@@ -1373,7 +1413,7 @@ textarea::placeholder {
   width: 100%;
   border-collapse: collapse;
   margin: var(--space-4) 0 var(--space-6);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .prose th,
@@ -1386,7 +1426,7 @@ textarea::placeholder {
 
 .prose th {
   background: var(--color-surface-subtle);
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-muted);
@@ -1598,7 +1638,7 @@ textarea::placeholder {
 
 .history-meta {
   margin: var(--space-1) 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -1661,7 +1701,7 @@ textarea::placeholder {
   body {
     background: #fff;
     color: #000;
-    font-size: 11pt;
+    font-size: 14px;
     line-height: 1.5;
   }
 
@@ -1710,7 +1750,7 @@ textarea::placeholder {
 
   .clause-body {
     max-width: none;
-    font-size: 11pt;
+    font-size: 14px;
   }
 
   .clause-actions,
@@ -1808,7 +1848,7 @@ a.account-who:hover {
 }
 
 .account-badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1870,7 +1910,7 @@ a.account-badge:hover {
 
 .account-card h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 18px;
 }
 
 .account-card p {
@@ -1967,7 +2007,7 @@ body.modal-open {
 
 .modal h3 {
   margin: 0 0 var(--space-2);
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .modal-sub {
@@ -1986,7 +2026,7 @@ body.modal-open {
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1;
   color: var(--color-muted);
   cursor: pointer;
@@ -2182,3 +2222,6 @@ body > .toast.ok {
   .brand > span { min-width: 0; }
   .account-slot { flex: 0 0 auto; }
 }
+
+/* U1.4（2026-12-20）：触控目标 ≥44px */
+button, [role="button"], input[type="submit"], .btn, a.btn, .csa-btn { min-height: 44px !important; min-width: 44px !important; }

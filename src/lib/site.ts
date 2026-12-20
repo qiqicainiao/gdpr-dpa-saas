@@ -4,7 +4,7 @@ export const OG_IMAGE = 'https://saasdpalab.com/assets/og-image.png';
 export const ACCOUNT_SITE = 'gdpr-dpa-saas';
 
 export const ASSET_VERSIONS = {
-  styleCss: '0.3.6',
+  styleCss: '0.3.7',
   siteConfigJs: '0.3.5',
   vrJs: '3.1.1',
   appJs: '0.3.16',
