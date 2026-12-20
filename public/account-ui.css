@@ -105,13 +105,13 @@
 #auth-modal .modal * { box-sizing: border-box; }
 #auth-modal .modal h3 {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--color-text, #1f2329);
 }
 #auth-modal .modal .modal-sub {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary, #6b7280);
 }
 #auth-modal .modal-close {
@@ -120,7 +120,7 @@
   right: 12px;
   background: none;
   border: 0;
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1;
   color: var(--color-text-secondary, #6b7280);
   cursor: pointer;
@@ -128,7 +128,7 @@
 }
 #auth-modal .modal label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-secondary, #4b5563);
   margin: 12px 0 6px;
 }
@@ -151,7 +151,7 @@
 #auth-modal #auth-code-row input { flex: 1 1 auto; letter-spacing: 2px; }
 #auth-modal #auth-send-code {
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   padding: 0 12px;
   height: 38px;
   white-space: nowrap;
@@ -167,7 +167,7 @@
 }
 #auth-modal .auth-error {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-danger, #d64545);
 }
 #auth-modal .modal .btn,
@@ -177,7 +177,7 @@
   margin-top: 14px;
   padding: 10px 14px;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-primary-text, #fff);
   background: var(--color-primary, #2563eb);
@@ -189,14 +189,14 @@
 #auth-modal #auth-submit:hover { filter: brightness(1.08); }
 #auth-modal .modal .btn:disabled,
 #auth-modal #auth-submit:disabled { opacity: 0.6; cursor: wait; }
-#auth-modal .modal-switch { margin: 14px 0 0; font-size: 13px; text-align: center; }
+#auth-modal .modal-switch { margin: 14px 0 0; font-size: 14px; text-align: center; }
 #auth-modal .modal-switch .link-btn,
 #auth-modal .modal-switch button {
   background: none;
   border: 0;
   padding: 0;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-primary, #2563eb);
   cursor: pointer;
   text-decoration: underline;
@@ -232,3 +232,6 @@
   /* 窄屏：navbar-toggle（汉堡）浮在右侧，槽位右移避让 */
   .navbar-header .account-slot { right: 56px; }
 }
+
+/* U1.4（2026-12-20）：触控目标 ≥44px */
+#account-slot .btn, #account-slot button.account-signin, #auth-modal .btn, #auth-modal button, #auth-modal .modal-close { min-height: 44px; min-width: 44px; }

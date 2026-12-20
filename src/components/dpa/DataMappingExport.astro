@@ -21,19 +21,19 @@
     padding: var(--space-4);
     box-shadow: var(--shadow-1);
   }
-  :global(.dme-title) { margin: 0 0 var(--space-2); font-size: 1.0625rem; }
+  :global(.dme-title) { margin: 0 0 var(--space-2); font-size: 1.125rem; }
   :global(.dme-hint) { margin: 0 0 var(--space-3); color: var(--text-dim); font-size: 0.875rem; max-width: 70ch; }
   :global(.dme-btn) {
     display: inline-flex; align-items: center; gap: var(--space-2);
     min-height: 44px; padding: 0 var(--space-4);
     border: 1px solid var(--brand); border-radius: var(--radius-md);
-    background: var(--brand); color: var(--surface); font-size: 0.9375rem; font-weight: 600;
+    background: var(--brand); color: var(--surface); font-size: 1rem; font-weight: 600;
     cursor: pointer;
   }
   :global(.dme-btn:hover:not(:disabled)) { filter: brightness(1.05); }
   :global(.dme-btn:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
   :global(.dme-btn:disabled) { opacity: .5; cursor: not-allowed; }
-  :global(.dme-status) { margin: var(--space-2) 0 0; font-size: 0.8125rem; }
+  :global(.dme-status) { margin: var(--space-2) 0 0; font-size: 0.875rem; }
   :global(.dme-status[data-tone="error"]) { color: var(--danger); }
   :global(.dme-status[data-tone="ok"]) { color: var(--ok); }
 </style>
