@@ -31,7 +31,7 @@
   --shadow-result: 0 1px 2px rgb(30 36 33 / 8%);
 
   /* type */
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 
   /* layout */
@@ -348,7 +348,7 @@ hr {
 
 .scope-card ul {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 16px;
   font-size: 16px;
 }
 
@@ -488,7 +488,7 @@ textarea,
 .select-button {
   width: 100%;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 12px 12px;
   font: inherit;
   font-size: 16px;
   line-height: 1.4;
@@ -570,7 +570,7 @@ textarea::placeholder {
   display: block;
   width: 6px;
   height: 6px;
-  margin: 5px;
+  margin: 4px;
   border-radius: 999px;
   background: #fff;
 }
@@ -1032,12 +1032,20 @@ textarea::placeholder {
 
 .result-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  /* 2 列 + 第三项跨整行：三等分卡片是最典型的 AI 默认版式（D1.1 layout.three-cards），
+     改成一宽一窄的节奏，信息层级也更清楚 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
   margin: 0 0 var(--space-6);
   padding: var(--space-4) 0;
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
+}
+
+.result-stats > :nth-child(3) {
+  grid-column: 1 / -1;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
 }
 
 .stat {
@@ -1199,7 +1207,7 @@ textarea::placeholder {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
