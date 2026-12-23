@@ -587,6 +587,27 @@ async function handleSubmit(event) {
   if (!config) return;
   if (store.get().status === 'loading') return;
 
+  // 2026-12-23：本地校验失败不算一次使用 —— 先校验、再开 run。
+  // 旧实现先 window.VR.run() 再在 generateDraft 里校验，空表单/缺字段点击会留下
+  // run_start + run_done(fail,input_invalid)，把「用户没填完」记成「工具失败」
+  // （线上 34/34 失败全是这一条制造的假失败率；规范也要求本地校验失败不上报）。
+  const result = validate();
+  if (!result.ok) {
+    store.setError('param_error', 'Some details need your attention.');
+    setStatus(
+      'param_error',
+      'Some details need your attention. Fix the highlighted fields and try again.'
+    );
+    document.getElementById('request-status')?.scrollIntoView({ block: 'nearest' });
+    if (result.firstError) {
+      const focusable = result.firstError.querySelector(
+        '.select-button, input:not([type="hidden"]):not([hidden]), textarea'
+      );
+      focusable?.focus();
+    }
+    return;
+  }
+
   const run = window.VR.run('gdpr-dpa-saas');
   activeRun = run;
   // 信号 3：点击「Generate」= 提交意图（SDK 3.1.0 起 input 与 submit 分开上报）
@@ -605,25 +626,6 @@ async function handleSubmit(event) {
 
 async function generateDraft(run) {
   clearCountdown();
-
-  const result = validate();
-
-  if (!result.ok) {
-    finishRun(run, 'input_invalid');
-    store.setError('param_error', 'Some details need your attention.');
-    setStatus(
-      'param_error',
-      'Some details need your attention. Fix the highlighted fields and try again.'
-    );
-    document.getElementById('request-status')?.scrollIntoView({ block: 'nearest' });
-    if (result.firstError) {
-      const focusable = result.firstError.querySelector(
-        '.select-button, input:not([type="hidden"]):not([hidden]), textarea'
-      );
-      focusable?.focus();
-    }
-    return;
-  }
 
   const button = document.getElementById('generate-button');
   setBusy(button, true);
