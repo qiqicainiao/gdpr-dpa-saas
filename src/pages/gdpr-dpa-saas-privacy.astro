@@ -89,7 +89,7 @@ const webpageJson = `  {
         <h2>4. What is stored in your browser</h2>
         <p>The tool uses the following browser storage keys:</p>
         <ul>
-          <li><code>gdpr-dpa-saas:history:v1</code> — local workspace records: customer reference, normalized processing presets, template version and clause variants you reviewed. It never contains party names, addresses, email addresses, service descriptions, sub-processor names or document text.</li>
+          <li><code>gdpr-dpa-saas:history:v1</code> — local workspace records: customer reference, normalized processing presets, template version, clause variants you reviewed and an irreversible server snapshot key. It never contains party names, addresses, email addresses, service descriptions, sub-processor names or document text.</li>
           <li><code>gdpr-dpa-saas:session</code> — a per-tab reference and generation sequence used while the tab is open.</li>
           <li><code>vr_consent_v1</code> — your analytics choice. Older versions stored it under <code>gdpr-dpa-saas:consent:v1</code>, which is migrated automatically and then removed.</li>
           <li><code>gdpr-dpa-saas:tab-draft</code> — an optional draft of the current form for this tab, cleared when you reset the form or close the tab.</li>
@@ -100,7 +100,7 @@ const webpageJson = `  {
         <p>The generation request is processed to provide the draft you asked for. Analytics events are processed on the basis of your consent. Local workspace storage is used to provide the feature you selected and can be cleared at any time.</p>
 
         <h2>6. Retention</h2>
-        <p>Form values are used to answer the generation request and are not copied into local history. Server-side analytics events are written to daily files and deleted automatically on a rolling basis after 395 days (about 13 months); de-identified aggregate counts may be kept longer. To ask about the current retention period, contact <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a>.</p>
+        <p>Form values are used to answer the generation request and are not copied into local history. A separate server-side clause-status snapshot is retained for up to 90 days for workspace recovery and JSON/CSV delivery. It contains only clause keys, positions, generated/warning status, rule and template identifiers, and replay flags; party details, service descriptions, sub-processor names, DPA bodies and alternative wording are excluded. Server-side analytics events are written to daily files and deleted automatically on a rolling basis after 395 days (about 13 months); de-identified aggregate counts may be kept longer. To ask about the current retention period, contact <a href="mailto:apj56423@gmail.com">apj56423@gmail.com</a>.</p>
         <p>Local workspace records remain until you delete them, clear site data, or your browser reclaims storage.</p>
 
         <h2>7. Sharing</h2>

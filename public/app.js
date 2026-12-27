@@ -20,6 +20,7 @@ import * as storage from './assets/js/store.js?v=1.0.0';
 import { renderHistoryPanel } from './assets/js/history-panel.js?v=0.3.2';
 import { initConsent } from './assets/js/consent.js?v=0.3.6';
 import { initCorrection, mountCorrections } from './assets/js/correction.js?v=0.3.4';
+import { restoreClauseSnapshot, downloadClauseSnapshot } from './assets/js/chain.js?v=1.0.1';
 
 // F3-0: local_uuid 一次生成、永不轮换（上报只用 subject_ref）。
 storage.getLocalUuid();
@@ -42,6 +43,8 @@ const store = createStore();
 let activeController = null;
 let activeRun = null;
 let lastResult = null;
+let lastChainState = null;
+let lastChainScope = '';
 let countdownTimer = null;
 
 // F2-7: 长尾 CTA 带入的上下文（只来自白名单参数，不含任何表单字段值）。
@@ -631,6 +634,10 @@ async function generateDraft(run) {
   setBusy(button, true);
   hideResult();
   lastResult = null;
+  lastChainState = null;
+  lastChainScope = '';
+  const oldSnapshot = document.getElementById('chain-snapshot');
+  if (oldSnapshot) oldSnapshot.hidden = true;
   store.setLoading(0);
   setStatus('loading', 'Generating your draft on the server…');
 
@@ -681,6 +688,9 @@ async function generateDraft(run) {
   mountCorrections(data);
 
   lastResult = data;
+  lastChainState = data.chain_state || null;
+  lastChainScope = typeof data.scope_key === 'string' ? data.scope_key : '';
+  renderChainSnapshot(lastChainState);
 
   setStatus(
     'success',
@@ -778,7 +788,8 @@ function persistHistory(data, tail) {
     warningCount: typeof summary.warning_count === 'number' ? summary.warning_count : 0,
     coverageRatio: typeof summary.coverage_ratio === 'number' ? summary.coverage_ratio : null,
     templateVersion: summary.template_version ? String(summary.template_version) : '',
-    traceTail: tail
+    traceTail: tail,
+    scopeKey: typeof data.scope_key === 'string' ? data.scope_key : ''
   });
 
   saveHistory(entry);
@@ -818,7 +829,40 @@ function refreshHistory() {
   });
 }
 
-function loadWorkspace(entry) {
+function renderChainSnapshot(state) {
+  const panel = document.getElementById('chain-snapshot');
+  const list = document.getElementById('chain-snapshot-list');
+  if (!panel || !list) return;
+  if (!state || !Array.isArray(state.items)) {
+    panel.hidden = true;
+    return;
+  }
+  const summary = state.summary || {};
+  const summaryNode = document.getElementById('chain-snapshot-summary');
+  if (summaryNode) {
+    summaryNode.textContent = String(state.items.length) + ' clauses · '
+      + String(Number(summary.warning_count) || 0) + ' to review · template '
+      + String(summary.template_version || '—');
+  }
+  list.textContent = '';
+  state.items.forEach((item) => {
+    const card = document.createElement('li');
+    card.className = 'clause-card';
+    const title = document.createElement('h3');
+    title.className = 'clause-title';
+    title.textContent = String(item.clause_key || '');
+    const meta = document.createElement('p');
+    meta.className = 'clause-meta';
+    meta.textContent = String(item.status || '') + ' · ' + String(item.rule_id || '')
+      + ' · replayable=' + String(item.replayable === true);
+    card.appendChild(title);
+    card.appendChild(meta);
+    list.appendChild(card);
+  });
+  panel.hidden = false;
+}
+
+async function loadWorkspace(entry) {
   if (!entry) return;
   if (customerRefSelect) {
     customerRefSelect.value = entry.customer_ref;
@@ -832,6 +876,16 @@ function loadWorkspace(entry) {
     'Preset for ' + entry.customer_ref + ' loaded. Party details and the service summary are not stored locally — enter them again.'
   );
   showToast('Preset ' + entry.customer_ref + ' loaded.', 'info');
+  const scopeKey = entry.result_meta && entry.result_meta.scope_key;
+  if (scopeKey) {
+    const snapshot = await restoreClauseSnapshot(scopeKey);
+    if (snapshot) {
+      lastChainState = snapshot;
+      lastChainScope = scopeKey;
+      renderChainSnapshot(snapshot);
+      document.getElementById('chain-snapshot')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
 }
 
 function deleteWorkspace(entry) {
@@ -884,6 +938,20 @@ function bindResultActions() {
       window.print();
     });
   }
+
+  ['json', 'csv'].forEach((kind) => {
+    const button = document.getElementById('download-clause-' + kind);
+    if (!button) return;
+    button.addEventListener('click', async () => {
+      if (!lastChainScope) return;
+      try {
+        await downloadClauseSnapshot(kind, lastChainScope);
+        showToast('Clause-status ' + kind.toUpperCase() + ' downloaded. No DPA body is included.', 'info');
+      } catch {
+        showToast('Could not download the saved clause-status snapshot.', 'error');
+      }
+    });
+  });
 }
 
 function handleReset() {
@@ -893,6 +961,10 @@ function handleReset() {
     const feedback = document.getElementById('result-feedback');
     if (feedback) feedback.hidden = true;
     lastResult = null;
+    lastChainState = null;
+    lastChainScope = '';
+    const snapshot = document.getElementById('chain-snapshot');
+    if (snapshot) snapshot.hidden = true;
     notifyResultSubscribers();
     clearCountdown();
     store.clearResult();

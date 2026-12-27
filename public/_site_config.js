@@ -21,8 +21,8 @@
     host === '[::1]' ||
     /\.local$/.test(host);
 
-  var devOrigin = window.location.protocol + '//' + window.location.hostname + ':8090';
-  var bffBase = isDev ? devOrigin + '/bff/' + SITE_ID : '/bff/' + SITE_ID;
+  // 开发与生产都走同源 Pages Function；直连开发端口会漏掉 object/get → object 的代理归一。
+  var bffBase = '/bff/' + SITE_ID;
 
   window.__SITE_CONFIG__ = Object.freeze({
     SITE_ID: SITE_ID,
@@ -32,7 +32,7 @@
 
     ENV: isDev ? 'dev' : 'prod',
     IS_DEV: isDev,
-    VERSION: '0.3.5',
+    VERSION: '0.3.6',
 
     API_BASE: bffBase,
     HEALTH_PATH: bffBase + '/health',

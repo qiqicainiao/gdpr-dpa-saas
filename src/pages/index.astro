@@ -589,6 +589,24 @@ const faqJson = `  {
       </div>
     </section>
 
+    <section class="container" aria-labelledby="chain-snapshot-title">
+      <div class="result-region" id="chain-snapshot" hidden>
+        <div class="result-head">
+          <div>
+            <p class="eyebrow">Server-saved derived state</p>
+            <h2 id="chain-snapshot-title">Clause-status snapshot</h2>
+            <p class="muted" id="chain-snapshot-summary" aria-live="polite"></p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-secondary" id="download-clause-json">Status JSON</button>
+            <button type="button" class="btn btn-secondary" id="download-clause-csv">Status CSV</button>
+          </div>
+        </div>
+        <p class="legal-notice">Only clause keys, statuses, rule/version identifiers and replay flags are retained. The DPA body, alternative wording, party details and service description are not stored in this snapshot or its downloads.</p>
+        <ul class="clause-list" id="chain-snapshot-list"></ul>
+      </div>
+    </section>
+
     <div class="container">
       <ClauseVersionNotice />
       <DataMappingExport />

@@ -66,7 +66,8 @@ export function createEntry(customerRef, preset, meta) {
       warning_count: meta.warningCount || 0,
       coverage_ratio: typeof meta.coverageRatio === 'number' ? meta.coverageRatio : null,
       template_version: meta.templateVersion || '',
-      trace_tail: meta.traceTail || ''
+      trace_tail: meta.traceTail || '',
+      scope_key: /^[a-f0-9]{32}$/.test(String(meta.scopeKey || '')) ? meta.scopeKey : ''
     }
   };
 }
