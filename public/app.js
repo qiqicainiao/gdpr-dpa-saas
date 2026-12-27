@@ -15,7 +15,7 @@ import {
   removeHistory,
   findHistory,
   createEntry
-} from './assets/js/history.js?v=0.3.3';
+} from './assets/js/history.js?v=0.3.4';
 import * as storage from './assets/js/store.js?v=1.0.0';
 import { renderHistoryPanel } from './assets/js/history-panel.js?v=0.3.2';
 import { initConsent } from './assets/js/consent.js?v=0.3.6';
