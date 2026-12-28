@@ -331,7 +331,9 @@ function bindRepeater() {
     initSelects(subprocessorRows);
   });
 
-  addRow();
+  // 2026-12-28：首屏不再预置空行。空行会被 3 条必填校验拦住，而红提示在子处理器区
+  // 不在视野内，用户以为按钮没反应 → 反复点提交（线上实测一个会话 10 秒点 5 次）。
+  // 现在只有点「Add sub-processor」才出现行；万一还有残留空行，validate() 会直接丢掉。
   syncRepeaterState();
 }
 
@@ -484,7 +486,19 @@ function validate() {
     }
 
     const rows = Array.from(subprocessorRows?.querySelectorAll('.repeater-row') || []);
+    // 2026-12-28：完全空白的行不参与校验，直接从 DOM 里去掉。
+    // 之前首屏预置一行空行，用户没填就点 Generate 会被 3 条红提示拦住，
+    // 而提示在折叠的子处理器区里、不在视野内 → 用户以为按钮没反应，反复点提交（实测一个会话 10 秒点 5 次）。
     rows.forEach((row) => {
+      const nameInput = row.querySelector('[name="subprocessor_name"]');
+      const countrySelect = row.querySelector('[name="subprocessor_country"]');
+      const categorySelect = row.querySelector('[name="subprocessor_service_category"]');
+      const blank = (!nameInput || nameInput.value.trim() === '')
+        && (!countrySelect || countrySelect.value === '')
+        && (!categorySelect || categorySelect.value === '');
+      if (blank) row.remove();
+    });
+    Array.from(subprocessorRows?.querySelectorAll('.repeater-row') || []).forEach((row) => {
       const nameInput = row.querySelector('[name="subprocessor_name"]');
       const countrySelect = row.querySelector('[name="subprocessor_country"]');
       const categorySelect = row.querySelector('[name="subprocessor_service_category"]');
@@ -603,10 +617,12 @@ async function handleSubmit(event) {
     );
     document.getElementById('request-status')?.scrollIntoView({ block: 'nearest' });
     if (result.firstError) {
+      // 2026-12-28：把第一个出错字段滚进视野再聚焦 —— 只 focus 不滚，用户仍然看不到拦在哪。
+      result.firstError.scrollIntoView({ block: 'center' });
       const focusable = result.firstError.querySelector(
         '.select-button, input:not([type="hidden"]):not([hidden]), textarea'
       );
-      focusable?.focus();
+      focusable?.focus({ preventScroll: true });
     }
     return;
   }
