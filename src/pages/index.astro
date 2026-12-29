@@ -561,6 +561,7 @@ const faqJson = `  {
           <div class="result-actions">
             <button type="button" class="btn btn-primary" id="copy-dpa" data-cap="export">Copy full draft</button>
             <button type="button" class="btn btn-secondary" id="print-dpa" data-cap="export">Print draft</button>
+            <a class="btn btn-secondary" id="vr-upgrade" href="/pricing">Upgrade to Pro</a>
           </div>
         </div>
         <dl class="result-stats">
@@ -580,6 +581,34 @@ const faqJson = `  {
         <div class="result-body">
           <ul class="clause-list" id="clause-list"></ul>
         </div>
+        <section class="result-followup" aria-labelledby="result-followup-title">
+          <h2 id="result-followup-title">Keep this draft current</h2>
+          <p class="small muted">Each action below is a real request to the generation service, and nothing runs until you choose it. Only clause keys and statuses are involved — never the draft text or party details.</p>
+          <div class="followup-grid">
+            <div class="followup-card">
+              <h3>Saved clause snapshot</h3>
+              <p class="field-hint">Reload the snapshot the server kept for this run, for example before you pick the draft up again later.</p>
+              <button type="button" class="btn btn-secondary" id="vr-history" aria-disabled="true" aria-describedby="vr-history-state">Load saved snapshot</button>
+              <p class="followup-state" id="vr-history-state" role="status" aria-live="polite">Available once a draft has been generated.</p>
+            </div>
+            <div class="followup-card">
+              <h3>Re-check the same facts</h3>
+              <p class="field-hint">Runs the clause rules again on the facts of this draft, so the result is comparable with the snapshot above.</p>
+              <button type="button" class="btn btn-secondary" id="vr-recheck" aria-disabled="true" aria-describedby="vr-recheck-state">Re-check clauses</button>
+              <p class="followup-state" id="vr-recheck-state" role="status" aria-live="polite">Available once a draft has been generated.</p>
+            </div>
+            <div class="followup-card">
+              <h3>Daily review reminder</h3>
+              <label class="field-label" for="vr-notify-email">Email address</label>
+              <input type="email" id="vr-notify-email" name="vr_notify_email" maxlength="160" autocomplete="email" inputmode="email" placeholder="you@company.com" aria-describedby="vr-notify-state">
+              <div class="followup-actions">
+                <button type="button" class="btn btn-secondary" id="vr-subscribe" aria-disabled="true" aria-describedby="vr-notify-state">Email me a daily reminder</button>
+                <button type="button" class="btn btn-quiet" id="vr-unsubscribe" aria-disabled="true" aria-describedby="vr-notify-state">Unsubscribe</button>
+              </div>
+              <p class="followup-state" id="vr-notify-state" role="status" aria-live="polite">At most one reminder a day.</p>
+            </div>
+          </div>
+        </section>
         <div class="result-feedback" id="result-feedback" hidden>
           <h2>Found a gap?</h2>
           <p class="small muted">If a requirement is missing from this draft, report it separately. This entry does not depend on any generated clause.</p>
@@ -598,11 +627,12 @@ const faqJson = `  {
             <p class="muted" id="chain-snapshot-summary" aria-live="polite"></p>
           </div>
           <div class="result-actions">
-            <button type="button" class="btn btn-secondary" id="download-clause-json">Status JSON</button>
-            <button type="button" class="btn btn-secondary" id="download-clause-csv">Status CSV</button>
+            <button type="button" class="btn btn-secondary" id="vr-export" aria-disabled="true" aria-describedby="vr-export-state">Export JSON</button>
+            <button type="button" class="btn btn-secondary" id="vr-export-csv" aria-disabled="true" aria-describedby="vr-export-state">Export CSV</button>
           </div>
         </div>
         <p class="legal-notice">Only clause keys, statuses, rule/version identifiers and replay flags are retained. The DPA body, alternative wording, party details and service description are not stored in this snapshot or its downloads.</p>
+        <p class="followup-state" id="vr-export-state" role="status" aria-live="polite">Downloads this snapshot as JSON or CSV.</p>
         <ul class="clause-list" id="chain-snapshot-list"></ul>
       </div>
     </section>

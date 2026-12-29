@@ -1155,6 +1155,83 @@ textarea::placeholder {
   margin-bottom: var(--space-2);
 }
 
+/* ---------- result follow-up entries (chain capabilities) ---------- */
+
+.result-followup {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.result-followup h2 {
+  font-size: 18px;
+  margin-bottom: var(--space-2);
+}
+
+.result-followup > p {
+  margin: 0 0 var(--space-4);
+}
+
+.followup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.followup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.followup-card h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.followup-card .field-hint {
+  margin: 0;
+}
+
+.followup-card .field-label {
+  font-size: 14px;
+}
+
+.followup-card input[type="email"] {
+  max-width: 100%;
+}
+
+.followup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+}
+
+.followup-state {
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+  font-size: 14px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.followup-card .btn[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+@media (max-width: 900px) {
+  .followup-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- methodology / long-form ---------- */
 
 .method {

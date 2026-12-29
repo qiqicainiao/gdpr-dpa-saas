@@ -20,7 +20,13 @@ import * as storage from './assets/js/store.js?v=1.0.0';
 import { renderHistoryPanel } from './assets/js/history-panel.js?v=0.3.2';
 import { initConsent } from './assets/js/consent.js?v=0.3.6';
 import { initCorrection, mountCorrections } from './assets/js/correction.js?v=0.3.4';
-import { restoreClauseSnapshot, downloadClauseSnapshot } from './assets/js/chain.js?v=1.0.1';
+import {
+  restoreClauseSnapshot,
+  downloadClauseSnapshot,
+  loadSnapshotObject,
+  subscribeNotify,
+  unsubscribeNotify
+} from './assets/js/chain.js?v=1.0.2';
 
 // F3-0: local_uuid 一次生成、永不轮换（上报只用 subject_ref）。
 storage.getLocalUuid();
@@ -45,6 +51,8 @@ let activeRun = null;
 let lastResult = null;
 let lastChainState = null;
 let lastChainScope = '';
+let lastRequest = null;
+let notifyUnsubToken = '';
 let countdownTimer = null;
 
 // F2-7: 长尾 CTA 带入的上下文（只来自白名单参数，不含任何表单字段值）。
@@ -220,6 +228,7 @@ if (form) {
   form.addEventListener('reset', handleReset);
   syncConditionals();
   bindResultActions();
+  bindChainEntries();
   bindCustomerRef();
   refreshHistory();
   initPrefill();
@@ -652,12 +661,14 @@ async function generateDraft(run) {
   lastResult = null;
   lastChainState = null;
   lastChainScope = '';
+  lastRequest = null;
   const oldSnapshot = document.getElementById('chain-snapshot');
   if (oldSnapshot) oldSnapshot.hidden = true;
   store.setLoading(0);
   setStatus('loading', 'Generating your draft on the server…');
 
   const request = buildRequest(form);
+  lastRequest = request;
 
   if (activeController) activeController.abort();
   activeController = new AbortController();
@@ -707,6 +718,7 @@ async function generateDraft(run) {
   lastChainState = data.chain_state || null;
   lastChainScope = typeof data.scope_key === 'string' ? data.scope_key : '';
   renderChainSnapshot(lastChainState);
+  refreshChainEntries();
 
   setStatus(
     'success',
@@ -899,6 +911,7 @@ async function loadWorkspace(entry) {
       lastChainState = snapshot;
       lastChainScope = scopeKey;
       renderChainSnapshot(snapshot);
+      refreshChainEntries();
       document.getElementById('chain-snapshot')?.scrollIntoView({ block: 'nearest' });
     }
   }
@@ -954,20 +967,332 @@ function bindResultActions() {
       window.print();
     });
   }
+}
 
-  ['json', 'csv'].forEach((kind) => {
-    const button = document.getElementById('download-clause-' + kind);
+/* ---------- 结果区的链能力入口（object / notify / deliver / recheck / paywall） ----------
+ *
+ * 五个入口都对应后端已声明的能力，缺前置数据时只把 aria-disabled 置 true 并说明原因，
+ * 绝不假装成功：#vr-history → GET object/get，#vr-subscribe / #vr-unsubscribe → notify/*，
+ * #vr-export / #vr-export-csv → deliver，#vr-recheck → 同一份请求体重跑 check，
+ * #vr-upgrade 是指向本站定价页的链接（价格只在定价页由服务端价目表渲染）。
+ */
+
+function chainEntry(id) {
+  return document.getElementById(id);
+}
+
+function hasScopeKey() {
+  return /^[a-f0-9]{32}$/.test(String(lastChainScope || ''));
+}
+
+function entryBlocked(button) {
+  return !!button && button.getAttribute('aria-disabled') === 'true';
+}
+
+const chainEntryAvailability = new Map();
+
+function setEntryAvailability(button, available, hint) {
+  if (!button) return;
+  const previous = chainEntryAvailability.get(button.id);
+  chainEntryAvailability.set(button.id, available);
+  button.setAttribute('aria-disabled', available ? 'false' : 'true');
+  // 只在可用性翻转时改写说明：否则入口刚回报的成功/失败信息会被"为什么可用"覆盖掉。
+  if (previous !== available && typeof hint === 'string' && hint !== '') entryStatus(button, hint);
+}
+
+/** 把说明写回按钮 aria-describedby 指向的那一行（入口自己解释为什么可用/不可用）。 */
+function entryStatus(button, text) {
+  const describedBy = button ? button.getAttribute('aria-describedby') : '';
+  const target = describedBy ? document.getElementById(describedBy) : null;
+  if (target) target.textContent = text;
+}
+
+function isEmailLike(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value || '').trim());
+}
+
+function refreshChainEntries() {
+  const scope = hasScopeKey();
+  const missingDraft = 'Available once a draft has been generated.';
+  const emailInput = chainEntry('vr-notify-email');
+  const emailReady = !!(emailInput && isEmailLike(emailInput.value));
+
+  const historyButton = chainEntry('vr-history');
+  setEntryAvailability(
+    historyButton,
+    scope,
+    scope ? 'Reloads the clause statuses the server kept for this draft.' : missingDraft
+  );
+  const recheckButton = chainEntry('vr-recheck');
+  setEntryAvailability(
+    recheckButton,
+    scope && !!lastRequest,
+    scope && lastRequest ? 'Re-runs the clause rules on the facts of this draft.' : missingDraft
+  );
+  const exportButton = chainEntry('vr-export');
+  setEntryAvailability(
+    exportButton,
+    scope,
+    scope ? 'Downloads the stored clause statuses.' : missingDraft
+  );
+  setEntryAvailability(chainEntry('vr-export-csv'), scope, '');
+
+  const subscribeButton = chainEntry('vr-subscribe');
+  setEntryAvailability(
+    subscribeButton,
+    emailReady,
+    emailReady ? 'Subscribe to get one reminder a day.' : 'Enter the address that should receive the reminder.'
+  );
+  const unsubscribeButton = chainEntry('vr-unsubscribe');
+  setEntryAvailability(
+    unsubscribeButton,
+    !!notifyUnsubToken,
+    notifyUnsubToken
+      ? 'Stops the reminder for this address.'
+      : 'Available after you subscribe on this page; every reminder email also carries its own unsubscribe link.'
+  );
+}
+
+function bindChainEntries() {
+  const historyButton = chainEntry('vr-history');
+  if (historyButton) {
+    historyButton.addEventListener('click', () => {
+      if (entryBlocked(historyButton)) return;
+      loadServerSnapshot();
+    });
+  }
+
+  const recheckButton = chainEntry('vr-recheck');
+  if (recheckButton) {
+    recheckButton.addEventListener('click', () => {
+      if (entryBlocked(recheckButton)) return;
+      recheckSameFacts();
+    });
+  }
+
+  [['vr-export', 'json'], ['vr-export-csv', 'csv']].forEach(([id, kind]) => {
+    const button = chainEntry(id);
     if (!button) return;
-    button.addEventListener('click', async () => {
-      if (!lastChainScope) return;
-      try {
-        await downloadClauseSnapshot(kind, lastChainScope);
-        showToast('Clause-status ' + kind.toUpperCase() + ' downloaded. No DPA body is included.', 'info');
-      } catch {
-        showToast('Could not download the saved clause-status snapshot.', 'error');
-      }
+    button.addEventListener('click', () => {
+      if (entryBlocked(button)) return;
+      exportSnapshot(kind);
     });
   });
+
+  const emailInput = chainEntry('vr-notify-email');
+  if (emailInput) {
+    emailInput.addEventListener('input', refreshChainEntries);
+    emailInput.addEventListener('change', refreshChainEntries);
+  }
+
+  const subscribeButton = chainEntry('vr-subscribe');
+  if (subscribeButton) {
+    subscribeButton.addEventListener('click', () => {
+      if (entryBlocked(subscribeButton)) {
+        entryStatus(subscribeButton, 'Enter the address that should receive the reminder.');
+        return;
+      }
+      subscribeReminder();
+    });
+  }
+
+  const unsubscribeButton = chainEntry('vr-unsubscribe');
+  if (unsubscribeButton) {
+    unsubscribeButton.addEventListener('click', () => {
+      if (entryBlocked(unsubscribeButton)) {
+        entryStatus(unsubscribeButton, 'Nothing to unsubscribe yet: subscribe on this page first, or use the link in a reminder email.');
+        return;
+      }
+      unsubscribeReminder();
+    });
+  }
+
+  refreshChainEntries();
+}
+
+async function loadServerSnapshot() {
+  const button = chainEntry('vr-history');
+  if (!hasScopeKey()) return;
+  setBusy(button, true);
+  entryStatus(button, 'Asking the server for the saved snapshot…');
+  const result = await loadSnapshotObject(lastChainScope);
+  setBusy(button, false);
+  if (!result.ok) {
+    entryStatus(button, snapshotFailureText(result));
+    return;
+  }
+  lastChainState = result.state;
+  renderChainSnapshot(result.state);
+  const saved = result.state.items.length;
+  const when = result.updatedAt ? ' · saved ' + result.updatedAt : '';
+  entryStatus(
+    button,
+    saved + ' clauses restored from the server snapshot' + when +
+      ' · key ' + String(lastChainScope).slice(0, 8) + '…'
+  );
+}
+
+function snapshotFailureText(result) {
+  if (result.reason === 'not_found') {
+    return 'The server has no snapshot for this run yet. Generate the draft again so one is stored.';
+  }
+  if (result.reason === 'empty_payload') {
+    return 'The stored snapshot carries no clause list, so nothing was restored.';
+  }
+  if (result.reason === 'invalid_scope_key') return 'No snapshot key yet — generate a draft first.';
+  if (result.reason === 'network') return 'Could not reach the storage service. Check your connection and retry.';
+  return 'Could not load the saved snapshot (HTTP ' + (result.status || '—') + ').';
+}
+
+async function recheckSameFacts() {
+  const button = chainEntry('vr-recheck');
+  if (!lastRequest || !hasScopeKey()) return;
+  const previousScope = lastChainScope;
+  setBusy(button, true);
+  entryStatus(button, 'Re-running the clause rules on the same facts…');
+  const response = await requestCheck(lastRequest);
+  setBusy(button, false);
+
+  if (response.state !== 'success') {
+    entryStatus(button, 'Re-check did not finish: ' + recheckFailureText(response));
+    return;
+  }
+
+  const data = response.data || {};
+  const items = Array.isArray(data.items) ? data.items : [];
+  const warnings = data.summary && typeof data.summary.warning_count === 'number'
+    ? data.summary.warning_count
+    : 0;
+  lastChainState = data.chain_state || null;
+  lastChainScope = typeof data.scope_key === 'string' ? data.scope_key : '';
+  renderChainSnapshot(lastChainState);
+  refreshChainEntries();
+
+  if (lastChainScope === previousScope) {
+    entryStatus(
+      button,
+      'Re-check finished: ' + items.length + ' clauses, ' + warnings + ' to review. Same snapshot key (' +
+        previousScope.slice(0, 8) + '…), so the stored copy is still valid.'
+    );
+    return;
+  }
+  entryStatus(
+    button,
+    'Re-check finished with a different snapshot key (' + String(lastChainScope).slice(0, 8) +
+      '…), so the clause rules changed since this draft. Generate the draft again to refresh the copy on this page.'
+  );
+}
+
+function recheckFailureText(response) {
+  if (response.state === 'quota_blocked') {
+    return 'the free draft quota is used up. Use “Upgrade to Pro” to lift the daily cap, or come back after the reset.';
+  }
+  if (response.state === 'rate_limited') {
+    return 'too many drafts in a short time. Wait a few seconds and retry.';
+  }
+  if (response.state === 'param_error') {
+    return 'the server rejected the stored facts. Generate the draft again from the form.';
+  }
+  if (response.state === 'network_timeout' || response.state === 'network_error') {
+    return 'the generation service is unreachable. Check your connection and retry.';
+  }
+  return 'the generation service reported an error. Try again in a moment.';
+}
+
+async function exportSnapshot(kind) {
+  const button = chainEntry(kind === 'csv' ? 'vr-export-csv' : 'vr-export');
+  if (!hasScopeKey()) return;
+  setBusy(button, true);
+  entryStatus(chainEntry('vr-export'), 'Building the ' + kind.toUpperCase() + ' file from the stored snapshot…');
+  try {
+    await downloadClauseSnapshot(kind, lastChainScope);
+    entryStatus(
+      chainEntry('vr-export'),
+      kind.toUpperCase() + ' downloaded. It contains clause keys and statuses, never the DPA body.'
+    );
+  } catch (error) {
+    const status = error && typeof error.status === 'number' ? error.status : 0;
+    entryStatus(chainEntry('vr-export'), deliverFailureText(status, kind));
+  } finally {
+    setBusy(button, false);
+  }
+}
+
+function deliverFailureText(status, kind) {
+  if (status === 404) return 'The server has no snapshot to export yet. Generate the draft again so one is stored.';
+  if (status === 429) return 'The daily export limit for this workspace is used up. Try again tomorrow.';
+  if (status === 501) return 'The ' + String(kind).toUpperCase() + ' renderer is not available for this site yet.';
+  if (status === 403) return 'The export was blocked by the plan gate. Check your plan on the pricing page.';
+  if (!status) return 'Could not reach the delivery service. Check your connection and retry.';
+  return 'The ' + String(kind).toUpperCase() + ' export failed (HTTP ' + status + '). Try again in a moment.';
+}
+
+async function subscribeReminder() {
+  const button = chainEntry('vr-subscribe');
+  const emailInput = chainEntry('vr-notify-email');
+  if (!emailInput || !isEmailLike(emailInput.value)) {
+    entryStatus(button, 'Enter a valid email address first.');
+    return;
+  }
+  if (!hasScopeKey()) {
+    entryStatus(button, 'Generate a draft first, so the reminder points at a real snapshot.');
+    return;
+  }
+
+  setBusy(button, true);
+  entryStatus(button, 'Creating the daily reminder…');
+  const result = await subscribeNotify({ target: emailInput.value.trim(), scopeKey: lastChainScope });
+  setBusy(button, false);
+
+  if (!result.ok) {
+    entryStatus(button, notifyFailureText(result));
+    return;
+  }
+
+  const subscription = result.data && result.data.subscription ? result.data.subscription : null;
+  notifyUnsubToken = subscription && subscription.unsub_token ? String(subscription.unsub_token) : '';
+  const reactivated = !!(result.data && result.data.reactivated === true);
+  refreshChainEntries();
+  entryStatus(
+    button,
+    (reactivated ? 'Reminder re-activated.' : 'Reminder scheduled.') +
+      ' At most one email a day; use Unsubscribe below to stop it.'
+  );
+}
+
+async function unsubscribeReminder() {
+  const button = chainEntry('vr-unsubscribe');
+  if (!notifyUnsubToken) {
+    entryStatus(button, 'Nothing to unsubscribe yet: subscribe on this page first, or use the link in a reminder email.');
+    return;
+  }
+
+  setBusy(button, true);
+  entryStatus(button, 'Stopping the reminder…');
+  const result = await unsubscribeNotify(notifyUnsubToken);
+  setBusy(button, false);
+
+  if (!result.ok) {
+    entryStatus(button, notifyFailureText(result));
+    return;
+  }
+
+  notifyUnsubToken = '';
+  refreshChainEntries();
+  entryStatus(button, 'Unsubscribed. No further reminders will be sent to this address.');
+}
+
+function notifyFailureText(result) {
+  if (result && result.reason === 'invalid_token') return 'That unsubscribe token is not valid (32 hex characters).';
+  if (result && result.reason === 'missing_target') return 'Enter a valid email address first.';
+  const code = String(result && result.code !== '' && result.code !== undefined ? result.code : '');
+  if (code === 'capability_disabled') return 'Reminders are not enabled for this site right now.';
+  if (code === 'INVALID_PARAM') return 'The service rejected the address or channel. Check the email address and retry.';
+  if (code === 'QUOTA_BLOCKED') return 'The daily notification limit is used up. Try again tomorrow.';
+  if (code === 'invalid_unsubscribe_token') return 'This unsubscribe token is no longer valid.';
+  if (result && result.status === 429) return 'Too many requests. Wait a moment and retry.';
+  if (!result || !result.status) return 'Could not reach the notification service. Check your connection and retry.';
+  return 'The notification service reported an error (HTTP ' + result.status + ').';
 }
 
 function handleReset() {
@@ -979,6 +1304,7 @@ function handleReset() {
     lastResult = null;
     lastChainState = null;
     lastChainScope = '';
+    lastRequest = null;
     const snapshot = document.getElementById('chain-snapshot');
     if (snapshot) snapshot.hidden = true;
     notifyResultSubscribers();
@@ -986,6 +1312,7 @@ function handleReset() {
     store.clearResult();
     setStatus('idle', 'No draft generated yet.');
     syncConditionals();
+    refreshChainEntries();
     if (subprocessorRows && subprocessorRows.querySelectorAll('.repeater-row').length === 0) {
       addRow();
     }
