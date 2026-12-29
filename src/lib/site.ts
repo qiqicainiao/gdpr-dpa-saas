@@ -5,7 +5,7 @@ export const ACCOUNT_SITE = 'gdpr-dpa-saas';
 
 export const ASSET_VERSIONS = {
   styleCss: '0.3.9',
-  siteConfigJs: '0.3.6',
+  siteConfigJs: '0.3.7',
   vrJs: '3.3.0',
   chainUiJs: '0.2.0',
   appJs: '0.3.23',
