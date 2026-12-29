@@ -1116,6 +1116,7 @@ function bindResultActions() {
     copyButton.addEventListener('click', async () => {
       if (!lastResult) return;
       const copied = await copyToClipboard(buildDocumentText(lastResult));
+      if (copied && window.VR && typeof window.VR.exported === 'function') { window.VR.exported('gdpr-dpa-saas'); }
       showToast(
         copied
           ? 'Draft copied to the clipboard.'
@@ -1286,6 +1287,7 @@ async function loadServerSnapshot() {
   }
   lastChainState = result.state;
   renderChainSnapshot(result.state);
+  if (window.VR && typeof window.VR.contextReused === 'function') { window.VR.contextReused('gdpr-dpa-saas'); }
   const saved = result.state.items.length;
   const when = result.updatedAt ? ' · saved ' + result.updatedAt : '';
   entryStatus(
@@ -1369,6 +1371,7 @@ async function exportSnapshot(kind) {
   entryStatus(chainEntry('vr-export'), 'Building the ' + kind.toUpperCase() + ' file from the stored snapshot…');
   try {
     await downloadClauseSnapshot(kind, lastChainScope);
+    if (window.VR && typeof window.VR.exported === 'function') { window.VR.exported('gdpr-dpa-saas'); }
     entryStatus(
       chainEntry('vr-export'),
       kind.toUpperCase() + ' downloaded. It contains clause keys and statuses, never the DPA body.'
