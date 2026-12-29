@@ -150,6 +150,7 @@ const ogImageSrc = ogImage ?? OG_IMAGE;
   <link rel="stylesheet" href={`/style.css?v=${v.styleCss}`}>
   {showSiteConfig && <script is:inline src={`/_site_config.js?v=${v.siteConfigJs}`}></script>}
   {showVr && <script is:inline src={`/bff/js/vr-gdpr-dpa-saas.js?v=${v.vrJs}`} data-vr-site={ACCOUNT_SITE} defer></script>}
+  {showApp && <script is:inline src={`/assets/js/chain-ui.js?v=${v.chainUiJs}`} defer></script>}
   {showApp && <script is:inline type="module" src={`/app.js?v=${v.appJs}`}></script>}
   {allJsonLd.map((item) => (
     <script type="application/ld+json" set:html={item}></script>

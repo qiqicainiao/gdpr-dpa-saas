@@ -57,6 +57,138 @@ let lastRequest = null;
 let notifyUnsubToken = '';
 let countdownTimer = null;
 
+/* ---------- 链体验状态机（单一源 public/assets/js/chain-ui.js，站点不得手改副本） ----------
+ *
+ * 失败 / 空结果 / 限流 / 额度用完 / 需登录这五种可见状态只由 chainUI 渲染
+ * （宿主 #vr-state-host，样式由脚本运行时注入）。chain-ui.js 未加载（CSP、旧缓存、
+ * 脚本被拦）时 chainSet() 返回 false，调用方回退到原有 #request-status 文案 —— 可降级，
+ * 绝不因为状态卡片渲染失败而中断生成流程。
+ */
+const CHAIN_COPY = {
+  failed: {
+    title: 'The draft could not be generated',
+    text: 'Your form answers are still on this page. Retry when you are ready, or adjust the details the service rejected.'
+  },
+  empty: {
+    title: 'No clause matches these processing facts',
+    text: 'The Article 28 clause rules returned nothing for this fact pattern. Adjust the processing details, the sub-processor model or the transfer path, then generate again.'
+  },
+  rate_limit: {
+    title: 'Too many drafts in a short time',
+    text: 'The generation service is throttling requests from this device. Wait a moment, then retry.'
+  },
+  quota: {
+    title: 'Free drafts used up for today',
+    text: 'This device has used its free drafts for today. A Pro plan removes the daily cap and keeps the customer workspace available.'
+  },
+  blocked: {
+    title: 'Sign-in required',
+    text: 'This workspace needs a signed-in account before it can generate another draft. Sign in, then retry — your form answers stay here.'
+  },
+  resumed: {
+    title: 'Saved clause snapshot restored',
+    text: 'Showing the clause statuses the server kept for this draft. Generate again for fresh clause text.'
+  }
+};
+
+const CHAIN_ACTIONS = {
+  failed: [{ label: 'Retry', action: 'retry', primary: true }],
+  rate_limit: [{ label: 'Retry', action: 'retry', primary: true }],
+  empty: [{ label: 'Adjust the details', action: 'modify', primary: true }],
+  quota: [{ label: 'Compare Pro plans', action: 'upgrade', primary: true }],
+  blocked: [{ label: 'Sign in', action: 'signin', primary: true }]
+};
+
+let chainUiInstance = null;
+let chainActiveState = '';
+
+function chainUi() {
+  if (chainUiInstance) return chainUiInstance;
+  if (!window.VRChainUI || typeof window.VRChainUI.create !== 'function') return null;
+  try {
+    chainUiInstance = window.VRChainUI.create({
+      host: '#vr-state-host',
+      copy: CHAIN_COPY,
+      onAction: handleChainAction
+    });
+  } catch (error) {
+    chainUiInstance = null;
+  }
+  return chainUiInstance;
+}
+
+/** 渲染一个链状态；返回 true 表示已由 chainUI 接管，调用方不要再走原有文案渲染。 */
+function chainSet(state, payload) {
+  const ui = chainUi();
+  if (!ui) return false;
+  try {
+    ui.set(state, Object.assign({ actions: CHAIN_ACTIONS[state] || [] }, payload || {}));
+  } catch (error) {
+    return false;
+  }
+  chainActiveState = state;
+  return true;
+}
+
+/** chainUI 接管时清空结果容器，并让进度栏回到中性文案（不重复陈述状态）。 */
+function chainTakeover(state, payload) {
+  if (!chainSet(state, payload)) return false;
+  hideResult();
+  setStatus('idle', 'No draft generated yet.');
+  return true;
+}
+
+function chainReset() {
+  chainActiveState = '';
+  const ui = chainUi();
+  if (!ui) return;
+  try {
+    ui.reset();
+  } catch (error) {
+    /* 状态重置失败不影响主流程 */
+  }
+}
+
+function handleChainAction(action) {
+  if (action === 'retry') {
+    resubmitDraft();
+    return;
+  }
+  if (action === 'modify') {
+    focusFirstField();
+    return;
+  }
+  if (action === 'upgrade') {
+    window.location.href = '/pricing';
+    return;
+  }
+  if (action === 'signin') {
+    if (window.VRAccount && typeof window.VRAccount.openAuth === 'function') {
+      window.VRAccount.openAuth('login');
+      return;
+    }
+    window.location.href = '/account';
+  }
+}
+
+function resubmitDraft() {
+  if (!form) return;
+  clearCountdown();
+  // 走表单自身的 submit 流程：本地校验 → 埋点 → 同一个 /bff/gdpr-dpa-saas/check 请求。
+  if (typeof form.requestSubmit === 'function') form.requestSubmit();
+  else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+}
+
+function focusFirstField() {
+  if (!form) return;
+  const target = form.querySelector(
+    '.field.has-error input:not([type="hidden"]), .field.has-error textarea, .field.has-error .select-button'
+  ) || form.querySelector('input:not([type="hidden"]):not([hidden]), textarea, .select-button');
+  if (!target) return;
+  target.scrollIntoView({ block: 'center' });
+  target.focus({ preventScroll: true });
+}
+
 // F2-7: 长尾 CTA 带入的上下文（只来自白名单参数，不含任何表单字段值）。
 const prefill = { template: '', region: '', company_type: '' };
 const PREFILL_LABELS = {
@@ -217,8 +349,12 @@ function initPrefill() {
 }
 
 if (!config) {
-
-  setStatus('server_error', 'Site configuration failed to load. Reload the page and try again.');
+  if (!chainSet('failed', {
+    title: 'The page configuration did not load',
+    text: 'Reload the page to try again. The generator cannot send a draft request until its configuration loads.'
+  })) {
+    setStatus('server_error', 'Site configuration failed to load. Reload the page and try again.');
+  }
 }
 
 if (form) {
@@ -622,10 +758,16 @@ async function handleSubmit(event) {
   const result = validate();
   if (!result.ok) {
     store.setError('param_error', 'Some details need your attention.');
-    setStatus(
-      'param_error',
-      'Some details need your attention. Fix the highlighted fields and try again.'
-    );
+    // 可见失败态只由 chainUI 渲染；不可用时回退到状态栏文案。
+    if (!chainSet('failed', {
+      title: 'Check the highlighted fields',
+      text: 'The form needs those details before a draft can be generated. Fix the highlighted fields, then retry.'
+    })) {
+      setStatus(
+        'param_error',
+        'Some details need your attention. Fix the highlighted fields and try again.'
+      );
+    }
     document.getElementById('request-status')?.scrollIntoView({ block: 'nearest' });
     if (result.firstError) {
       // 2026-12-28：把第一个出错字段滚进视野再聚焦 —— 只 focus 不滚，用户仍然看不到拦在哪。
@@ -668,6 +810,8 @@ async function generateDraft(run) {
   if (oldSnapshot) oldSnapshot.hidden = true;
   store.setLoading(0);
   setStatus('loading', 'Generating your draft on the server…');
+  // 提交即进入 running（只记录状态，不占位渲染），并撤下上一次的失败卡片。
+  chainSet('running', { render: false });
 
   const request = buildRequest(form);
   lastRequest = request;
@@ -702,11 +846,13 @@ async function generateDraft(run) {
   });
 
   if (saved.items.length === 0) {
+    finishRun(run);
+    // 空结果只由 chainUI 渲染；不可用时回退到状态栏文案。
+    if (chainTakeover('empty')) return;
     setStatus(
       'empty',
       'No applicable clauses were generated for this fact pattern. Review your inputs and try again.'
     );
-    finishRun(run);
     return;
   }
 
@@ -726,6 +872,8 @@ async function generateDraft(run) {
     'success',
     saved.items.length + ' clauses generated. Review each clause, then copy or print the draft.'
   );
+  // 成功态只记录状态，不占位渲染：结果 DOM 仍由 renderResult 负责。
+  chainSet('result', { render: false });
   showToast('Draft generated. Review every clause before copying.', 'info');
 
   persistHistory(data, tail);
@@ -768,6 +916,13 @@ function handleFailure(response) {
     retryAfter: response.retryAfter,
     quotaInfo: response.quotaInfo
   });
+
+  // 可见失败/限流/额度/需登录状态只由 chainUI 渲染；不可用时回退到状态栏文案。
+  const chainState = response.state === 'rate_limited' ? 'rate_limit'
+    : response.state === 'quota_blocked' ? 'quota'
+      : response.state === 'auth' ? 'blocked'
+        : 'failed';
+  if (chainTakeover(chainState, { ref: tail })) return;
   setStatus(status, message);
 }
 
@@ -776,6 +931,14 @@ function startCountdown(seconds) {
   let remaining = seconds;
   countdownTimer = window.setInterval(() => {
     remaining -= 1;
+    if (chainActiveState === 'rate_limit') {
+      // chainUI 接管限流文案时不再逐秒重写状态栏；窗口结束即撤下卡片。
+      if (remaining <= 0) {
+        clearCountdown();
+        chainReset();
+      }
+      return;
+    }
     if (remaining <= 0) {
       clearCountdown();
       setStatus('idle', 'You can try generating the draft again.');
@@ -1310,6 +1473,7 @@ function handleReset() {
     notifyResultSubscribers();
     clearCountdown();
     store.clearResult();
+    chainReset();
     setStatus('idle', 'No draft generated yet.');
     syncConditionals();
     refreshChainEntries();
