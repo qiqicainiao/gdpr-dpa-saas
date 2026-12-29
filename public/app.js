@@ -31,6 +31,8 @@ import {
 // F3-0: local_uuid 一次生成、永不轮换（上报只用 subject_ref）。
 storage.getLocalUuid();
 
+const chainEntryAvailability = new Map();
+
 const config = window.__SITE_CONFIG__;
 const MAX_SUBPROCESSORS = 10;
 const DAY_MIN = 1;
@@ -988,8 +990,6 @@ function hasScopeKey() {
 function entryBlocked(button) {
   return !!button && button.getAttribute('aria-disabled') === 'true';
 }
-
-const chainEntryAvailability = new Map();
 
 function setEntryAvailability(button, available, hint) {
   if (!button) return;
