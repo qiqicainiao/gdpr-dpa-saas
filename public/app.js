@@ -1418,6 +1418,12 @@ async function subscribeReminder() {
   const subscription = result.data && result.data.subscription ? result.data.subscription : null;
   notifyUnsubToken = subscription && subscription.unsub_token ? String(subscription.unsub_token) : '';
   const reactivated = !!(result.data && result.data.reactivated === true);
+  const created = !!(result.data && result.data.created === true);
+  // notify_subscribed（EventSpec 1.3）：只有订阅状态真的变了才发（新建/重新激活）；
+  // 重复点击返回"已订上"不是新事实，计入会把 notify_rate 抬成点击次数。
+  if ((created || reactivated) && window.VR && typeof window.VR.notifySubscribed === 'function') {
+    window.VR.notifySubscribed('gdpr-dpa-saas');
+  }
   refreshChainEntries();
   entryStatus(
     button,
