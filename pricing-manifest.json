@@ -9,7 +9,7 @@
             "minor_unit": 2,
             "currency": "usd",
             "billing_interval": "month",
-            "sellable": true,
+            "sellable": false,
             "copy_key": ""
         },
         {
@@ -20,7 +20,7 @@
             "minor_unit": 2,
             "currency": "usd",
             "billing_interval": "year",
-            "sellable": true,
+            "sellable": false,
             "copy_key": ""
         }
     ],
@@ -34,8 +34,8 @@
     "site_id": "gdpr-dpa-saas",
     "lang": "en",
     "sale_status": "on_sale",
-    "sale_note": "英文站，可售（订阅型）",
-    "generated_at": "2026-12-16T11:42:42+00:00",
+    "sale_note": "英文站，站点层 on_sale；plans.sellable 以服务端 /bff/billing/status 为准（当前 false）",
+    "generated_at": "2026-12-30T10:10:00+00:00",
     "source_hash": "cb046f92721c61d480dfe84a3afef4d4bd4f26d64b041aeeb667892c67f8e6dd",
     "source": "db"
 }
